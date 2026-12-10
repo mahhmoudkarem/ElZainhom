@@ -1,32 +1,52 @@
-import { HttpClient } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { Observable } from "rxjs";
-import { User } from "../../../Shared/Interfaces/user";
-import { UserCreate } from "../../../Shared/Interfaces/user-create";
-import { UserUpdate } from "../../../Shared/Interfaces/user-update";
 
-@Injectable({ providedIn: 'root' })
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { UserCreate } from '../../../Shared/Interfaces/User/user-create';
+import { User } from '../../../Shared/Interfaces/User/user';
+import { UserUpdate } from '../../../Shared/Interfaces/User/user-update';
+
+
+
+@Injectable({
+  providedIn: 'root'
+})
 export class UserService {
 
-  private readonly apiUrl = 'https://localhost:7049/api/User';
+  private readonly apiUrl = 'http://localhost:5113/api/User';
 
   constructor(private http: HttpClient) {}
 
+  // =========================
+  // Welcome - Login
+  // =========================
+
+  login(user: UserCreate): Observable<User> {
+    return this.http.post<User>(
+      `${this.apiUrl}/Login`,
+      user
+    );
+  }
+
+  // =========================
+  // Admin Dashboard
+  // =========================
+
   getAllUsers(): Observable<User[]> {
-    return this.http.get<User[]>(this.apiUrl);
+    return this.http.get<User[]>(
+      this.apiUrl
+    );
   }
 
   getUserById(id: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/${id}`);
+    return this.http.get<User>(
+      `${this.apiUrl}/${id}`
+    );
   }
 
   addUser(user: UserCreate): Observable<User> {
-    return this.http.post<User>(this.apiUrl, user);
-  }
-
-  welcome(user: UserCreate): Observable<User> {
     return this.http.post<User>(
-      `${this.apiUrl}/Welcome`,
+      this.apiUrl,
       user
     );
   }

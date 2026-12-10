@@ -1,0 +1,425 @@
+
+<div
+  class="min-h-screen bg-white px-4 py-10 sm:px-6 lg:px-10"
+  dir="rtl"
+>
+  <!-- HEADER -->
+  <section class="reveal mx-auto mb-12 max-w-7xl text-center">
+    <span
+      class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F20D18]/30 bg-[#F20D18]/10 px-5 py-2.5 text-sm font-bold text-[#F20D18]"
+    >
+      <i class="fa-solid fa-wheat-awn"></i>
+      منتجات الأعلاف
+    </span>
+
+    <h1
+      class="text-3xl font-black leading-tight text-black sm:text-4xl lg:text-5xl"
+    >
+      {{ feedTypeName || 'منتجات القسم' }}
+
+      <span class="mt-2 block text-[#F20D18]">
+        {{ companyName || 'اختار المنتج المناسب' }}
+      </span>
+    </h1>
+
+    <p
+      class="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-500 sm:text-base"
+    >
+      تصفح منتجات الأعلاف المتاحة، واعرف تفاصيل كل منتج
+      وتواصل معنا للاستفسار عن الأسعار والتوافر.
+    </p>
+
+    <a
+      [routerLink]="['/feed/company', products.length ? products[0].companyId : '']"
+      class="mt-6 inline-flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-700 transition hover:border-[#F20D18] hover:text-[#F20D18]"
+    >
+      <i class="fa-solid fa-arrow-right"></i>
+      العودة للأقسام
+    </a>
+  </section>
+
+  <!-- LOADING -->
+  @if (isLoading) {
+    <section
+      class="flex min-h-[300px] flex-col items-center justify-center"
+    >
+      <div
+        class="h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#F20D18]"
+      ></div>
+
+      <p class="mt-5 text-sm font-semibold text-gray-500">
+        جاري تحميل المنتجات...
+      </p>
+    </section>
+  }
+
+  <!-- ERROR -->
+  @else if (errorMessage) {
+    <section
+      class="reveal mx-auto max-w-xl rounded-3xl border border-red-200 bg-red-50 p-8 text-center"
+    >
+      <i
+        class="fa-solid fa-triangle-exclamation text-3xl text-[#F20D18]"
+      ></i>
+
+      <p class="mt-4 font-bold text-red-600">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        (click)="loadProducts()"
+        class="mt-6 rounded-xl bg-[#F20D18] px-7 py-3 font-bold text-white transition hover:bg-[#d90b15]"
+      >
+        <i class="fa-solid fa-rotate-right ml-2"></i>
+        حاول مرة أخرى
+      </button>
+    </section>
+  }
+
+  <!-- EMPTY -->
+  @else if (products.length === 0) {
+    <section
+      class="reveal flex min-h-[300px] flex-col items-center justify-center py-20 text-center"
+    >
+      <div
+        class="flex h-20 w-20 items-center justify-center rounded-3xl bg-gray-100 text-gray-400"
+      >
+        <i class="fa-solid fa-box-open text-3xl"></i>
+      </div>
+
+      <h2 class="mt-5 text-xl font-bold text-black">
+        لا توجد منتجات في هذا القسم
+      </h2>
+
+      <p class="mt-3 text-sm text-gray-500">
+        لم يتم العثور على منتجات مرتبطة بهذا القسم حاليًا.
+      </p>
+
+      <a
+        routerLink="/feed"
+        class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F20D18]/10 px-5 py-3 text-sm font-bold text-[#F20D18] transition hover:bg-[#F20D18] hover:text-white"
+      >
+        <i class="fa-solid fa-arrow-right"></i>
+        العودة لشركات الأعلاف
+      </a>
+    </section>
+  }
+
+  <!-- PRODUCTS GRID -->
+  @else {
+    <section
+      class="mx-auto grid max-w-7xl grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      @for (product of products; track product.id) {
+        <article
+          class="reveal group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
+          [ngClass]="product.offer ? 'border-amber-300 bg-amber-50 shadow-amber-100 hover:border-amber-400' : 'border-gray-200 bg-white hover:border-[#F20D18]/40'"
+          (click)="openProductDetails(product)"
+          (keydown.enter)="openProductDetails(product)"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'عرض تفاصيل ' + product.nameAr"
+        >
+          <!-- PRODUCT IMAGE -->
+          <div
+            class="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-b from-gray-50 to-white p-4 sm:h-72"
+          >
+            @if (product.imageUrl) {
+              <img
+                [src]="getImageUrl(product.imageUrl)"
+                [alt]="product.nameAr"
+                loading="lazy"
+                class="h-full w-full object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+              />
+            } @else {
+              <div
+                class="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#F20D18]/10 text-[#F20D18]"
+              >
+                <i class="fa-solid fa-wheat-awn text-4xl"></i>
+              </div>
+            }
+
+            <span
+              class="absolute right-4 top-4 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-md"
+            >
+              <i class="fa-solid fa-check-circle ml-1"></i>
+              منتج أعلاف
+            </span>
+
+            @if (product.offer) {
+              <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow-lg ring-2 ring-white">
+                <i class="fa-solid fa-tag"></i>
+                عرض خاص
+              </span>
+            }
+          </div>
+
+          <!-- PRODUCT CONTENT -->
+          <div class="flex flex-1 flex-col p-6" [ngClass]="product.offer ? 'bg-amber-50' : 'bg-white'">
+            <div class="mb-3 flex items-start justify-between gap-3">
+              <h2
+                class="text-xl font-black text-[#0D0D0B] transition-colors duration-300 group-hover:text-[#F20D18]"
+              >
+                {{ product.nameAr }}
+              </h2>
+
+              <i
+                class="fa-solid fa-chevron-left mt-1 text-sm text-gray-400 transition group-hover:-translate-x-1 group-hover:text-[#F20D18]"
+              ></i>
+            </div>
+
+            @if (product.offer && product.offerNote) {
+              <div class="mb-4 rounded-2xl border border-amber-300 bg-amber-100/80 p-3 text-sm font-semibold leading-6 text-amber-950">
+                <div class="mb-1 flex items-center gap-2 font-black">
+                  <i class="fa-solid fa-bullhorn"></i>
+                  تفاصيل العرض
+                </div>
+                <p>{{ product.offerNote }}</p>
+              </div>
+            }
+
+            @if (product.nameEn) {
+              <p
+                class="mb-4 text-sm text-gray-500"
+                dir="ltr"
+              >
+                {{ product.nameEn }}
+              </p>
+            }
+
+            <!-- PRODUCT DETAILS -->
+            <div class="mt-auto space-y-3 border-t border-gray-200 pt-5">
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm text-gray-500">
+                  كود المنتج
+                </span>
+
+                <span
+                  class="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-bold text-[#0D0D0B]"
+                  dir="ltr"
+                >
+                  {{ product.code }}
+                </span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-sm text-gray-500">
+                  الوزن
+                </span>
+
+                <span class="font-bold text-[#0D0D0B]">
+                  {{ product.quantityKg | number:'1.0-2' }}
+                  كجم
+                </span>
+              </div>
+
+              @if (product.unit) {
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm text-gray-500">
+                    الوحدة
+                  </span>
+
+                  <span class="font-semibold text-[#0D0D0B]">
+                    {{ product.unit }}
+                  </span>
+                </div>
+              }
+
+              @if (product.concentration !== null && product.concentration !== undefined) {
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm text-gray-500">
+                    التركيز
+                  </span>
+
+                  <span class="font-bold text-[#F20D18]">
+                    {{ product.concentration | number:'1.0-2' }}%
+                  </span>
+                </div>
+              }
+            </div>
+
+            <!-- DETAILS BUTTON -->
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); openProductDetails(product)"
+              class="mt-6 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gray-100 px-4 py-3.5 text-sm font-bold text-[#0D0D0B] transition-all duration-300 hover:bg-[#F20D18] hover:text-white"
+            >
+              <i class="fa-solid fa-eye"></i>
+              عرض التفاصيل والتواصل
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+          </div>
+        </article>
+      }
+    </section>
+  }
+</div>
+
+<!-- =========================================================
+     PRODUCT DETAILS MODAL
+========================================================= -->
+
+@if (selectedProduct) {
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/70 px-4 py-6 backdrop-blur-sm"
+    dir="rtl"
+    (click)="closeProductDetails()"
+    role="presentation"
+  >
+    <div
+      class="relative my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="feed-product-details-title"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- CLOSE -->
+      <button
+        type="button"
+        (click)="closeProductDetails()"
+        aria-label="إغلاق تفاصيل المنتج"
+        class="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition hover:bg-[#F20D18]"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- IMAGE -->
+      <div
+        class="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-b from-gray-50 to-white p-5 sm:h-72"
+      >
+        @if (selectedProduct.imageUrl) {
+          <img
+            [src]="selectedProduct.imageUrl"
+            [alt]="selectedProduct.nameAr"
+            class="h-full w-full object-contain"
+          />
+        } @else {
+          <i class="fa-solid fa-wheat-awn text-6xl text-[#F20D18]"></i>
+        }
+
+        <span
+          class="absolute right-5 top-5 rounded-full px-4 py-2 text-xs font-bold text-white"
+          [ngClass]="selectedProduct.offer ? 'bg-amber-400 !text-amber-950' : 'bg-[#F20D18]'"
+        >
+          @if (selectedProduct.offer) {
+            <i class="fa-solid fa-tag ml-1"></i>
+            عرض خاص
+          } @else {
+            تفاصيل المنتج
+          }
+        </span>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="p-6 sm:p-7">
+        <p class="mb-2 text-sm font-bold text-[#F20D18]">
+          <i class="fa-solid fa-seedling ml-2"></i>
+          {{ selectedProduct.companyNameAr }}
+        </p>
+
+        <h2
+          id="feed-product-details-title"
+          class="text-2xl font-black text-[#0D0D0B]"
+        >
+          {{ selectedProduct.nameAr }}
+        </h2>
+
+        @if (selectedProduct.nameEn) {
+          <p class="mt-2 text-sm text-gray-500" dir="ltr">
+            {{ selectedProduct.nameEn }}
+          </p>
+        }
+
+        @if (selectedProduct.offer && selectedProduct.offerNote) {
+          <div class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+            <p class="mb-2 flex items-center gap-2 font-black">
+              <i class="fa-solid fa-bullhorn"></i>
+              تفاصيل العرض
+            </p>
+            <p class="text-sm leading-7">{{ selectedProduct.offerNote }}</p>
+          </div>
+        }
+
+        <div
+          class="mt-5 space-y-3 rounded-2xl border border-gray-200 bg-gray-50 p-4"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-gray-500">القسم</span>
+            <span class="font-bold text-[#0D0D0B]">
+              {{ selectedProduct.feedTypeNameAr }}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-gray-500">كود المنتج</span>
+            <span class="font-bold text-[#0D0D0B]" dir="ltr">
+              {{ selectedProduct.code }}
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="text-sm text-gray-500">الوزن</span>
+            <span class="font-bold text-[#0D0D0B]">
+              {{ selectedProduct.quantityKg | number:'1.0-2' }} كجم
+            </span>
+          </div>
+
+          @if (selectedProduct.unit) {
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm text-gray-500">الوحدة</span>
+              <span class="font-bold text-[#0D0D0B]">
+                {{ selectedProduct.unit }}
+              </span>
+            </div>
+          }
+
+          @if (selectedProduct.concentration !== null && selectedProduct.concentration !== undefined) {
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm text-gray-500">التركيز</span>
+              <span class="font-bold text-[#F20D18]">
+                {{ selectedProduct.concentration | number:'1.0-2' }}%
+              </span>
+            </div>
+          }
+        </div>
+
+        <p class="mt-4 text-sm leading-7 text-gray-500">
+          للاستفسار عن سعر المنتج وتوافره، تواصل معنا من خلال إحدى الوسائل التالية.
+        </p>
+
+        <!-- CONTACT BUTTONS -->
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <a
+            [href]="getWhatsAppLink()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#1ebe5d] hover:shadow-lg"
+          >
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            تواصل واتساب
+          </a>
+
+          <a
+            [href]="telegramChannel"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#168ac2] hover:shadow-lg"
+          >
+            <i class="fa-brands fa-telegram text-xl"></i>
+            تواصل تليجرام
+          </a>
+        </div>
+
+        <button
+          type="button"
+          (click)="closeProductDetails()"
+          class="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-bold text-gray-600 transition hover:bg-gray-100"
+        >
+          <i class="fa-solid fa-arrow-right"></i>
+          العودة للمنتجات
+        </button>
+      </div>
+    </div>
+  </div>
+}

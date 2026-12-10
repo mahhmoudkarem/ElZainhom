@@ -1,0 +1,212 @@
+
+<div
+  class="min-h-screen bg-white px-4 py-10 sm:px-6 lg:px-10"
+  dir="rtl"
+>
+  <!-- HEADER -->
+  <section class="reveal mx-auto mb-12 max-w-7xl text-center">
+    <span
+      class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F20D18]/30 bg-[#F20D18]/10 px-5 py-2.5 text-sm font-bold text-[#F20D18]"
+    >
+      <i class="fa-solid fa-seedling"></i>
+      أقسام الأعلاف
+    </span>
+
+    <h1
+      class="text-3xl font-black leading-tight text-black sm:text-4xl lg:text-5xl"
+    >
+      أقسام الشركة
+      <span class="mt-2 block text-[#F20D18]">
+        {{ companyName || 'اختر القسم المناسب' }}
+      </span>
+    </h1>
+
+    <p
+      class="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-500 sm:text-base"
+    >
+      اختار قسم الأعلاف لعرض المنتجات التابعة له.
+    </p>
+
+    <a
+      routerLink="/feed"
+      class="mt-6 inline-flex items-center gap-2 rounded-xl border border-gray-200 px-5 py-3 text-sm font-bold text-gray-700 transition-all duration-300 hover:border-[#F20D18] hover:text-[#F20D18]"
+    >
+      <i class="fa-solid fa-arrow-right"></i>
+      العودة لشركات الأعلاف
+    </a>
+  </section>
+
+  <!-- LOADING -->
+  @if (isLoading) {
+    <section
+      class="flex min-h-[300px] flex-col items-center justify-center"
+    >
+      <div
+        class="h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#F20D18]"
+      ></div>
+
+      <p class="mt-5 text-sm font-semibold text-gray-500">
+        جاري تحميل الأقسام...
+      </p>
+    </section>
+  }
+
+  <!-- ERROR -->
+  @else if (errorMessage) {
+    <section
+      class="reveal mx-auto max-w-xl rounded-3xl border border-red-200 bg-red-50 p-8 text-center"
+    >
+      <div
+        class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F20D18]/10 text-[#F20D18]"
+      >
+        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+      </div>
+
+      <h2 class="mt-4 text-xl font-bold text-black">
+        حدث خطأ
+      </h2>
+
+      <p class="mt-3 text-sm leading-7 text-red-600">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        (click)="loadCompanyTypes()"
+        class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#F20D18] px-7 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#d90b15] hover:shadow-lg"
+      >
+        <i class="fa-solid fa-rotate-right"></i>
+        حاول مرة أخرى
+      </button>
+    </section>
+  }
+
+  <!-- EMPTY -->
+  @else if (types.length === 0) {
+    <section
+      class="reveal flex min-h-[300px] flex-col items-center justify-center py-20 text-center"
+    >
+      <div
+        class="flex h-20 w-20 items-center justify-center rounded-3xl bg-gray-100 text-gray-400"
+      >
+        <i class="fa-solid fa-box-open text-3xl"></i>
+      </div>
+
+      <h2 class="mt-5 text-xl font-bold text-black">
+        لا توجد أقسام لهذه الشركة
+      </h2>
+
+      <p class="mt-3 text-sm leading-7 text-gray-500">
+        لم يتم العثور على أقسام مرتبطة بالشركة المختارة.
+      </p>
+
+      <a
+        routerLink="/feed"
+        class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F20D18]/10 px-5 py-3 text-sm font-bold text-[#F20D18] transition hover:bg-[#F20D18] hover:text-white"
+      >
+        <i class="fa-solid fa-arrow-right"></i>
+        العودة لشركات الأعلاف
+      </a>
+    </section>
+  }
+
+  <!-- TYPES -->
+  @else {
+    <section
+      class="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-7 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      @for (type of types; track type.id) {
+        <a
+          [routerLink]="['/feed/products', type.id]"
+          class="reveal group flex flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-lg transition-all duration-500 hover:-translate-y-2 hover:border-[#F20D18]/40 hover:shadow-xl"
+          [attr.aria-label]="'عرض منتجات قسم ' + type.nameAr"
+        >
+          <!-- TYPE IMAGE -->
+          <div
+            class="relative flex h-64 items-center justify-center overflow-hidden bg-gradient-to-b from-gray-50 to-white p-4 sm:h-72"
+          >
+            @if (type.imageUrl) {
+              <img
+                [src]="type.imageUrl"
+                [alt]="type.nameAr"
+                loading="lazy"
+                class="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+              />
+            } @else {
+              <div
+                class="flex h-full w-full items-center justify-center rounded-2xl bg-gray-50"
+              >
+                <div
+                  class="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#F20D18]/10 text-[#F20D18]"
+                >
+                  <i class="fa-solid fa-wheat-awn text-4xl"></i>
+                </div>
+              </div>
+            }
+
+            <!-- CATEGORY BADGE -->
+            <span
+              class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-md"
+            >
+              <i class="fa-solid fa-seedling"></i>
+              قسم أعلاف
+            </span>
+
+            <!-- BOTTOM FADE -->
+            <div
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white/70 to-transparent"
+            ></div>
+          </div>
+
+          <!-- TYPE CONTENT -->
+          <div class="flex flex-1 flex-col bg-white p-6">
+            <div class="flex items-start justify-between gap-3">
+              <h2
+                class="text-xl font-black text-[#0D0D0B] transition-colors duration-300 group-hover:text-[#F20D18]"
+              >
+                {{ type.nameAr }}
+              </h2>
+
+              <i
+                class="fa-solid fa-chevron-left mt-1 text-sm text-gray-400 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-[#F20D18]"
+              ></i>
+            </div>
+
+            @if (type.nameEn) {
+              <p
+                class="mt-2 text-sm font-medium text-gray-500"
+                dir="ltr"
+              >
+                {{ type.nameEn }}
+              </p>
+            }
+
+            <!-- PRODUCTS COUNT -->
+            <div
+              class="mt-auto flex items-center justify-between gap-3 border-t border-gray-200 pt-5 mt-5"
+            >
+              <div>
+                <p class="text-xs font-medium text-gray-500">
+                  عدد المنتجات
+                </p>
+
+                <p
+                  class="mt-1 text-2xl font-black text-[#F20D18]"
+                >
+                  {{ type.productsCount }}
+                </p>
+              </div>
+
+              <span
+                class="inline-flex items-center gap-2 rounded-xl bg-[#F20D18]/10 px-4 py-3 text-sm font-bold text-[#F20D18] transition-all duration-300 group-hover:bg-[#F20D18] group-hover:text-white"
+              >
+                عرض المنتجات
+                <i class="fa-solid fa-arrow-left text-xs"></i>
+              </span>
+            </div>
+          </div>
+        </a>
+      }
+    </section>
+  }
+</div>

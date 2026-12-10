@@ -1,1 +1,443 @@
-<p>feed works!</p>
+<div
+  class="min-h-screen bg-white px-4 py-10 text-white sm:px-6 lg:px-10"
+  dir="rtl"
+>
+
+  <!-- =====================================================
+       NEWS CAROUSEL
+  ====================================================== -->
+
+  @if (isLoadingNews) {
+    <section class="mx-auto mb-12 max-w-7xl" aria-hidden="true">
+      <div class="h-72 animate-pulse rounded-3xl bg-gray-100"></div>
+    </section>
+  }
+
+  @else if (news.length > 0) {
+    <section
+      class="mx-auto mb-12 max-w-7xl"
+      aria-label="أخبار الأعلاف"
+      (mouseenter)="pauseAutoplay()"
+      (mouseleave)="resumeAutoplay()"
+      (focusin)="pauseAutoplay()"
+      (focusout)="resumeAutoplay()"
+      (touchstart)="pauseAutoplay()"
+      (touchend)="resumeAutoplay()"
+    >
+
+      <!-- Title row -->
+      <div class="mb-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span
+            class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F20D18]/10 text-[#F20D18]"
+          >
+            <i class="fa-solid fa-newspaper"></i>
+          </span>
+
+          <div class="text-right">
+            <h2 class="text-xl font-black text-[#0D0D0B] sm:text-2xl">
+              أخبار الأعلاف
+            </h2>
+            <p class="mt-0.5 text-xs text-gray-500">
+              آخر المستجدات والإعلانات
+            </p>
+          </div>
+        </div>
+
+        @if (news.length > 1) {
+          <span
+            class="rounded-full bg-gray-100 px-4 py-1.5 text-xs font-bold text-gray-600"
+            dir="ltr"
+          >
+            {{ activeNewsIndex + 1 }} / {{ news.length }}
+          </span>
+        }
+      </div>
+
+      <!-- Carousel -->
+      <div class="relative">
+
+        <div
+          #newsTrack
+          class="flex cursor-grab snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          (scroll)="onNewsScroll()"
+          (pointerdown)="onNewsPointerDown($event)"
+          (pointermove)="onNewsPointerMove($event)"
+          (pointerup)="onNewsPointerEnd()"
+          (pointerleave)="onNewsPointerEnd()"
+          (pointercancel)="onNewsPointerEnd()"
+        >
+          @for (item of news; track item.id) {
+            <article
+              class="group grid w-full shrink-0 cursor-pointer select-none snap-center grid-cols-1 overflow-hidden rounded-3xl border border-gray-200 bg-[#0D0D0B] shadow-xl transition-shadow duration-300 hover:shadow-2xl md:h-72 md:grid-cols-2"
+              (click)="openNews(item)"
+              (keydown.enter)="openNews(item)"
+              tabindex="0"
+              role="button"
+              aria-label="قراءة الخبر"
+            >
+
+              <!-- Image -->
+              <div
+                class="relative flex h-52 items-center justify-center overflow-hidden bg-white md:h-full"
+              >
+                @if (item.imageUrl) {
+                  <img
+                    [src]="item.imageUrl"
+                    alt="صورة الخبر"
+                    draggable="false"
+                    loading="lazy"
+                    class="h-full w-full object-contain p-3 transition-transform duration-700 group-hover:scale-105"
+                  />
+                } @else {
+                  <div
+                    class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F20D18] to-[#c90810]"
+                  >
+                    <i class="fa-solid fa-newspaper text-6xl text-white/80"></i>
+                  </div>
+                }
+
+                @if ($index === 0) {
+                  <span
+                    class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-lg"
+                  >
+                    <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-white"></span>
+                    أحدث خبر
+                  </span>
+                }
+              </div>
+
+              <!-- Content -->
+              <div class="flex flex-col justify-center gap-4 p-6 sm:p-8">
+
+                @if (getNewsDate(item)) {
+                  <p class="flex items-center gap-2 text-xs font-semibold text-[#F20D18]">
+                    <i class="fa-regular fa-calendar"></i>
+                    {{ getNewsDate(item) }}
+                  </p>
+                }
+
+                <p
+                  class="line-clamp-5 whitespace-pre-line text-sm leading-8 text-gray-200 sm:text-base"
+                >
+                  {{ item.content || 'خبر جديد من أخبار الأعلاف' }}
+                </p>
+
+                <span
+                  class="inline-flex w-fit items-center gap-2 text-sm font-bold text-white transition-colors duration-300 group-hover:text-[#F20D18]"
+                >
+                  قراءة المزيد
+                  <i class="fa-solid fa-arrow-left text-xs"></i>
+                </span>
+
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- Arrows -->
+        @if (news.length > 1) {
+          <button
+            type="button"
+            (click)="previousNews()"
+            aria-label="الخبر السابق"
+            class="absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0D0D0B] shadow-lg transition hover:bg-[#F20D18] hover:text-white md:flex"
+          >
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+          <button
+            type="button"
+            (click)="nextNews()"
+            aria-label="الخبر التالي"
+            class="absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0D0D0B] shadow-lg transition hover:bg-[#F20D18] hover:text-white md:flex"
+          >
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+        }
+
+      </div>
+
+      <!-- Dots -->
+      @if (news.length > 1) {
+        <div class="mt-4 flex items-center justify-center gap-2">
+          @for (item of news; track item.id; let i = $index) {
+            <button
+              type="button"
+              (click)="goToNews(i); startAutoplay()"
+              [attr.aria-label]="'الانتقال إلى الخبر رقم ' + (i + 1)"
+              [attr.aria-current]="i === activeNewsIndex"
+              class="h-2.5 rounded-full transition-all duration-300"
+              [ngClass]="i === activeNewsIndex ? 'w-8 bg-[#F20D18]' : 'w-2.5 bg-gray-300 hover:bg-gray-400'"
+            ></button>
+          }
+        </div>
+      }
+
+    </section>
+  }
+
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+
+  <section class="reveal mx-auto mb-12 max-w-7xl text-center">
+    <span
+      class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F20D18]/30 bg-[#F20D18]/10 px-5 py-2.5 text-sm font-bold text-[#F20D18]"
+    >
+      <i class="fa-solid fa-seedling"></i>
+      منتجاتنا
+    </span>
+
+    <h1
+      class="text-3xl font-black leading-tight text-black sm:text-4xl lg:text-5xl"
+    >
+      شركات الأعلاف
+      <span class="mt-2 block text-[#F20D18]">
+        اختار الشركة المناسبة
+      </span>
+    </h1>
+
+    <p
+      class="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-500 sm:text-base"
+    >
+      اكتشف شركات الأعلاف المتاحة لدينا، وتصفح الأقسام والمنتجات
+      الخاصة بكل شركة بسهولة.
+    </p>
+  </section>
+
+  <!-- LOADING -->
+  @if (isLoading) {
+    <section
+      class="flex min-h-[350px] flex-col items-center justify-center py-20"
+    >
+      <div
+        class="h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#F20D18]"
+      ></div>
+
+      <p class="mt-5 text-sm font-semibold text-gray-500">
+        جاري تحميل شركات الأعلاف...
+      </p>
+
+      <p class="mt-2 text-xs text-gray-400">
+        من فضلك انتظر لحظات
+      </p>
+    </section>
+  }
+
+  <!-- ERROR -->
+  @else if (errorMessage) {
+    <section
+      class="reveal mx-auto max-w-xl rounded-3xl border border-red-200 bg-red-50 p-8 text-center"
+    >
+      <div
+        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F20D18]/10 text-[#F20D18]"
+      >
+        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+      </div>
+
+      <h2 class="mb-3 text-xl font-bold text-black">
+        حدث خطأ
+      </h2>
+
+      <p class="text-sm text-red-600">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        (click)="loadCompanies()"
+        class="mt-6 inline-flex items-center justify-center gap-3 rounded-xl bg-[#F20D18] px-7 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#d90b15] hover:shadow-lg"
+      >
+        <i class="fa-solid fa-rotate-right"></i>
+        حاول مرة أخرى
+      </button>
+    </section>
+  }
+
+  <!-- EMPTY -->
+  @else if (companies.length === 0) {
+    <section
+      class="reveal flex min-h-[300px] flex-col items-center justify-center py-20 text-center"
+    >
+      <div
+        class="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gray-100 text-gray-400"
+      >
+        <i class="fa-solid fa-box-open text-3xl"></i>
+      </div>
+
+      <h2 class="text-xl font-bold text-black">
+        لا توجد شركات أعلاف حاليًا
+      </h2>
+
+      <p class="mt-3 text-sm text-gray-500">
+        سيتم عرض الشركات هنا عند توفر بياناتها.
+      </p>
+    </section>
+  }
+
+  <!-- COMPANIES -->
+  @else {
+    <section
+      class="mx-auto grid max-w-7xl grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      @for (company of companies; track company.id) {
+        <a
+          [routerLink]="['/feed/company', company.id]"
+          class="reveal group flex cursor-pointer flex-col overflow-hidden rounded-3xl border border-gray-200 bg-black shadow-xl transition-all duration-500 hover:-translate-y-2 hover:border-[#F20D18]/50 hover:shadow-lg"
+          [attr.aria-label]="'عرض أقسام شركة ' + company.nameAr"
+        >
+          <!-- COMPANY IMAGE -->
+          <div
+            class="relative flex h-56 items-center justify-center overflow-hidden bg-white p-5"
+          >
+            @if (company.imageUrl) {
+              <img
+                [src]="getImageUrl(company.imageUrl)"
+                [alt]="company.nameAr"
+                loading="lazy"
+                class="h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
+              />
+            } @else {
+              <div
+                class="flex h-24 w-24 items-center justify-center rounded-3xl bg-[#F20D18]/10 text-[#F20D18]"
+              >
+                <i class="fa-solid fa-industry text-4xl"></i>
+              </div>
+            }
+
+            <span
+              class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-lg"
+            >
+              <i class="fa-solid fa-check-circle"></i>
+              شركة أعلاف
+            </span>
+          </div>
+
+          <!-- COMPANY CONTENT -->
+          <div class="flex flex-1 flex-col bg-white p-6">
+            <div class="mb-4 flex items-start justify-between gap-3">
+              <h2
+                class="text-xl font-black text-[#0D0D0B] transition-colors duration-300 group-hover:text-[#F20D18]"
+              >
+                {{ company.nameAr }}
+              </h2>
+
+              <i
+                class="fa-solid fa-chevron-left mt-1 text-sm text-gray-400 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-[#F20D18]"
+              ></i>
+            </div>
+
+            @if (company.nameEn) {
+              <p
+                class="text-sm font-medium text-gray-500"
+                dir="ltr"
+              >
+                {{ company.nameEn }}
+              </p>
+            }
+
+            <!-- COMPANY INFO -->
+            <div class="mt-5 border-t border-gray-200 pt-5">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-xs font-medium text-gray-500">
+                    الأقسام المتاحة
+                  </p>
+
+                  <p class="mt-1 text-2xl font-black text-[#F20D18]">
+                    {{ company.feedTypesCount }}
+                  </p>
+                </div>
+
+                <span
+                  class="inline-flex items-center gap-2 rounded-xl bg-[#F20D18]/10 px-4 py-3 text-sm font-bold text-[#F20D18] transition-all duration-300 group-hover:bg-[#F20D18] group-hover:text-white"
+                >
+                  تصفح الأقسام
+                  <i class="fa-solid fa-arrow-left text-xs"></i>
+                </span>
+              </div>
+            </div>
+          </div>
+        </a>
+      }
+    </section>
+  }
+</div>
+
+
+<!-- =========================================================
+     NEWS DETAILS MODAL
+========================================================== -->
+
+@if (selectedNews) {
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/80 px-4 py-6 backdrop-blur-sm"
+    dir="rtl"
+    (click)="closeNews()"
+    role="presentation"
+  >
+    <div
+      class="relative my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-white/10 bg-[#0D0D0B] shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="feed-news-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- Close -->
+      <button
+        type="button"
+        (click)="closeNews()"
+        aria-label="إغلاق الخبر"
+        class="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-[#F20D18]"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <!-- Image -->
+      @if (selectedNews.imageUrl) {
+        <div class="flex max-h-80 items-center justify-center bg-white p-4">
+          <img
+            [src]="selectedNews.imageUrl"
+            alt="صورة الخبر"
+            class="max-h-72 w-full object-contain"
+          />
+        </div>
+      }
+
+      <!-- Content -->
+      <div class="p-6 sm:p-8">
+        <p
+          id="feed-news-title"
+          class="mb-4 flex items-center gap-2 text-sm font-bold text-[#F20D18]"
+        >
+          <i class="fa-solid fa-newspaper"></i>
+          أخبار الأعلاف
+
+          @if (getNewsDate(selectedNews)) {
+            <span class="mr-auto flex items-center gap-2 text-xs font-semibold text-gray-400">
+              <i class="fa-regular fa-calendar"></i>
+              {{ getNewsDate(selectedNews) }}
+            </span>
+          }
+        </p>
+
+        <p class="whitespace-pre-line text-base leading-9 text-gray-200">
+          {{ selectedNews.content || 'خبر جديد من أخبار الأعلاف' }}
+        </p>
+
+        <button
+          type="button"
+          (click)="closeNews()"
+          class="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-bold text-gray-300 transition hover:bg-white/10 hover:text-white"
+        >
+          <i class="fa-solid fa-arrow-right"></i>
+          إغلاق
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

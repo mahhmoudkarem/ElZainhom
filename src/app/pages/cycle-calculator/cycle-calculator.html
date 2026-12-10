@@ -1,0 +1,243 @@
+<main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8" dir="rtl">
+  <header class="rounded-2xl bg-gradient-to-l from-red-700 to-red-500 p-6 text-white shadow-sm sm:p-8">
+    <p class="mb-2 text-sm font-semibold text-red-100">الزينهم للدواجن</p>
+    <h1 class="text-2xl font-extrabold sm:text-3xl">حاسبة دورة تربية الدواجن</h1>
+    <p class="mt-3 max-w-2xl leading-7 text-red-50">
+      أدخل بيانات المزرعة وأسعار اليوم لحساب تكاليف الدورة والمبيعات والربح أو الخسارة.
+      القيم الموجودة أمثلة استرشادية ويمكنك تغييرها.
+    </p>
+  </header>
+
+  <!-- Cycle timer -->
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">عمر الدورة</h2>
+        <p class="mt-1 text-sm text-gray-500">ابدأ العداد عند تأكيد دخول الكتاكيت للمزرعة.</p>
+      </div>
+
+      <div class="rounded-xl bg-red-50 px-6 py-4 text-center">
+        <div class="text-sm text-gray-600">العمر الحالي</div>
+        <div class="mt-1 text-3xl font-extrabold text-red-600">
+          {{ cycleAgeDays }} <span class="text-base">يوم</span>
+        </div>
+        <div *ngIf="cycleStartTime !== null" class="mt-1 text-sm text-gray-600">
+          {{ cycleHours }} ساعة : {{ cycleMinutes }} دقيقة : {{ cycleSeconds }} ثانية
+        </div>
+        <div *ngIf="cycleStartTime === null" class="mt-1 text-sm text-gray-500">
+          لم تبدأ الدورة بعد
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" (click)="startCycle()" [disabled]="cycleStartTime !== null || birdCount <= 0"
+          class="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50">
+          بدء الدورة
+        </button>
+        <button type="button" (click)="resetCycle()"
+          class="rounded-xl border border-gray-300 px-5 py-3 font-bold text-gray-700 transition hover:bg-gray-50">
+          إعادة ضبط العداد
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bird and sale details -->
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <div class="mb-5">
+      <h2 class="text-xl font-bold text-gray-900">بيانات الكتاكيت والبيع</h2>
+      <p class="mt-1 text-sm text-gray-500">عدّل القيم حسب الفاتورة والوزن وسعر البورصة المتاح لديك.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">عدد الكتاكيت</span>
+        <input type="number" min="0" step="1" [(ngModel)]="data.birdCount" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">سعر الكتكوت الواحد (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.chickPrice" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">نسبة النافق (%)</span>
+        <input type="number" min="0" max="100" step="0.1" [(ngModel)]="data.mortalityRate" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">متوسط وزن الطائر الحالي (كجم)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.averageWeight" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">سعر بيع كيلو الفراخ (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.salePrice" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100">
+      </label>
+    </div>
+  </section>
+
+  <!-- Feed plan -->
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <div class="mb-5">
+      <h2 class="text-xl font-bold text-gray-900">تفاصيل الأعلاف</h2>
+      <p class="mt-1 text-sm text-gray-500">القيم الافتراضية حسب خطة العميل: 1.5 كجم بادي + 1 كجم نامي + 0.5 كجم ناهي لكل كتكوت.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <article class="rounded-xl border border-gray-200 p-4">
+        <h3 class="mb-4 font-bold text-red-600">علف بادي</h3>
+        <label class="mb-3 block">
+          <span class="mb-2 block text-sm text-gray-600">الكمية لكل كتكوت (كجم)</span>
+          <input type="number" min="0" step="0.1" [(ngModel)]="data.starterFeedPerBird" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm text-gray-600">سعر الكيلو (جنيه)</span>
+          <input type="number" min="0" step="0.01" [(ngModel)]="data.starterFeedPrice" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <div class="mt-4 space-y-2 border-t pt-3 text-sm">
+          <p class="flex justify-between gap-3"><span>إجمالي الكمية</span><strong>{{ totalStarterFeed | number:'1.0-2' }} كجم</strong></p>
+          <p class="flex justify-between gap-3"><span>إجمالي التكلفة</span><strong>{{ starterFeedCost | number:'1.0-2' }} ج.م</strong></p>
+        </div>
+      </article>
+
+      <article class="rounded-xl border border-gray-200 p-4">
+        <h3 class="mb-4 font-bold text-red-600">علف نامي</h3>
+        <label class="mb-3 block">
+          <span class="mb-2 block text-sm text-gray-600">الكمية لكل كتكوت (كجم)</span>
+          <input type="number" min="0" step="0.1" [(ngModel)]="data.growerFeedPerBird" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm text-gray-600">سعر الكيلو (جنيه)</span>
+          <input type="number" min="0" step="0.01" [(ngModel)]="data.growerFeedPrice" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <div class="mt-4 space-y-2 border-t pt-3 text-sm">
+          <p class="flex justify-between gap-3"><span>إجمالي الكمية</span><strong>{{ totalGrowerFeed | number:'1.0-2' }} كجم</strong></p>
+          <p class="flex justify-between gap-3"><span>إجمالي التكلفة</span><strong>{{ growerFeedCost | number:'1.0-2' }} ج.م</strong></p>
+        </div>
+      </article>
+
+      <article class="rounded-xl border border-gray-200 p-4">
+        <h3 class="mb-4 font-bold text-red-600">علف ناهي</h3>
+        <label class="mb-3 block">
+          <span class="mb-2 block text-sm text-gray-600">الكمية لكل كتكوت (كجم)</span>
+          <input type="number" min="0" step="0.1" [(ngModel)]="data.finisherFeedPerBird" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <label class="block">
+          <span class="mb-2 block text-sm text-gray-600">سعر الكيلو (جنيه)</span>
+          <input type="number" min="0" step="0.01" [(ngModel)]="data.finisherFeedPrice" (ngModelChange)="updateData()"
+            class="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-red-500 focus:outline-none">
+        </label>
+        <div class="mt-4 space-y-2 border-t pt-3 text-sm">
+          <p class="flex justify-between gap-3"><span>إجمالي الكمية</span><strong>{{ totalFinisherFeed | number:'1.0-2' }} كجم</strong></p>
+          <p class="flex justify-between gap-3"><span>إجمالي التكلفة</span><strong>{{ finisherFeedCost | number:'1.0-2' }} ج.م</strong></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="mt-4 grid grid-cols-1 gap-3 rounded-xl bg-red-50 p-4 sm:grid-cols-2">
+      <p class="flex justify-between gap-3 text-gray-700"><span>إجمالي كمية العلف</span><strong class="text-red-700">{{ totalFeed | number:'1.0-2' }} كجم</strong></p>
+      <p class="flex justify-between gap-3 text-gray-700"><span>إجمالي تكلفة العلف</span><strong class="text-red-700">{{ totalFeedCost | number:'1.0-2' }} ج.م</strong></p>
+    </div>
+  </section>
+
+  <!-- Other costs -->
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <h2 class="mb-5 text-xl font-bold text-gray-900">المصروفات الإضافية</h2>
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">دواء لكل كتكوت (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.medicineCostPerBird" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-red-500 focus:outline-none">
+        <small class="mt-1 block text-gray-500">القيمة الافتراضية 15 ج.م ويمكن تعديلها.</small>
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">العمالة (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.laborCost" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-red-500 focus:outline-none">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">التدفئة والكهرباء (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.heatingCost" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-red-500 focus:outline-none">
+      </label>
+      <label class="block">
+        <span class="mb-2 block text-sm font-semibold text-gray-700">مصاريف أخرى (جنيه)</span>
+        <input type="number" min="0" step="0.01" [(ngModel)]="data.otherCosts" (ngModelChange)="updateData()"
+          class="w-full rounded-xl border border-gray-300 px-4 py-3 focus:border-red-500 focus:outline-none">
+      </label>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+    <div class="mb-5">
+      <h2 class="text-xl font-bold text-gray-900">ملخص نتيجة الدورة</h2>
+      <p class="mt-1 text-sm text-gray-500">تتحدث النتائج تلقائيًا عند تعديل أي قيمة.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">عدد الطيور المتوقع بيعها</p>
+        <p class="mt-2 text-2xl font-extrabold text-gray-900">{{ survivingBirds | number:'1.0-0' }}</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">عدد النافق المتوقع</p>
+        <p class="mt-2 text-2xl font-extrabold text-gray-900">{{ deadBirds | number:'1.0-2' }}</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">إجمالي وزن البيع المتوقع</p>
+        <p class="mt-2 text-2xl font-extrabold text-gray-900">{{ totalWeight | number:'1.0-2' }} كجم</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">تكلفة الكتاكيت</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ chicksCost | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">تكلفة الأدوية</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ medicineCost | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">إجمالي تكلفة العلف</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ totalFeedCost | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">إجمالي التكاليف</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ totalCosts | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">إجمالي المبيعات المتوقع</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ revenue | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">تكلفة الكيلو الواحد</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ costPerKg | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border border-gray-200 p-4">
+        <p class="text-sm text-gray-500">سعر التعادل للكيلو</p>
+        <p class="mt-2 text-xl font-bold text-gray-900">{{ breakEvenPrice | number:'1.0-2' }} ج.م</p>
+      </article>
+      <article class="rounded-xl border p-4 sm:col-span-2 lg:col-span-2"
+        [ngClass]="netProfit >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'">
+        <p class="text-sm text-gray-600">{{ netProfit >= 0 ? 'صافي الربح المتوقع' : 'صافي الخسارة المتوقعة' }}</p>
+        <p class="mt-2 text-3xl font-extrabold" [ngClass]="netProfit >= 0 ? 'text-green-700' : 'text-red-700'">
+          {{ netProfit | number:'1.0-2' }} ج.م
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- <aside class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-7 text-amber-900">
+    <strong>ملاحظات مهمة:</strong>
+    الأسعار والأوزان المدخلة يحددها العميل، والقيم الافتراضية مجرد بداية قابلة للتغيير.
+    الوزن الحالي لا يتحدث تلقائيًا إلا عند توفير جدول نمو معتمد أو ربط مصدر بيانات.
+    أسعار البورصة لا تتحدث تلقائيًا من دون API أو مصدر أسعار. يتم حفظ المدخلات ووقت بدء الدورة
+    على هذا المتصفح فقط؛ ولإتاحتها على أجهزة مختلفة أو لمستخدمين مختلفين يجب ربطها بقاعدة البيانات.
+  </aside> -->
+</main>

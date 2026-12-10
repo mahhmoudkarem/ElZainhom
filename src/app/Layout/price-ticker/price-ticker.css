@@ -1,0 +1,193 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.price-ticker {
+  width: 100%;
+  overflow: hidden;
+
+  background-color: #0d0d0b;
+
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+}
+
+.ticker-wrapper {
+  display: flex;
+  align-items: center;
+
+  height: 46px;
+
+  direction: ltr;
+}
+
+.ticker-label {
+  position: relative;
+  z-index: 2;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  height: 100%;
+  padding: 0 14px;
+
+  flex-shrink: 0;
+
+  color: white;
+  background-color: #f20d18;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  box-shadow: 4px 0 15px rgb(0 0 0 / 20%);
+
+  direction: rtl;
+}
+
+.ticker-label i {
+  font-size: 12px;
+}
+
+.ticker-content {
+  flex: 1;
+
+  min-width: 0;
+  height: 100%;
+
+  overflow: hidden;
+}
+
+.price-track {
+  display: flex;
+  align-items: center;
+
+  width: max-content;
+  height: 100%;
+
+  animation: price-ticker-move 75s linear infinite;
+
+  direction: ltr;
+
+  will-change: transform;
+}
+
+.price-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0 18px;
+
+  color: white;
+
+  font-size: 13px;
+
+  white-space: nowrap;
+
+  direction: rtl;
+}
+
+.product-name {
+  color: rgb(255 255 255 / 90%);
+
+  font-weight: 500;
+}
+
+.current-price {
+  color: white;
+
+  font-weight: 800;
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.trend-up {
+  color: #22c55e;
+}
+
+.trend-down {
+  color: #ef4444;
+}
+
+.trend-stable {
+  color: #9ca3af;
+}
+
+.trend i {
+  font-size: 11px;
+}
+
+.ticker-separator {
+  color: rgb(255 255 255 / 30%);
+
+  font-size: 16px;
+}
+
+.ticker-message {
+  display: flex;
+  align-items: center;
+
+  height: 100%;
+  padding: 0 20px;
+
+  color: rgb(255 255 255 / 60%);
+
+  font-size: 13px;
+
+  direction: rtl;
+}
+
+@keyframes price-ticker-move {
+
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+
+}
+
+.price-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .price-track {
+    animation: none;
+  }
+
+}
+
+@media (max-width: 640px) {
+
+  .ticker-label {
+    padding: 0 10px;
+
+    font-size: 11px;
+  }
+
+  .ticker-label i {
+    font-size: 11px;
+  }
+
+  .price-item {
+    gap: 6px;
+
+    padding: 0 12px;
+
+    font-size: 12px;
+  }
+
+}

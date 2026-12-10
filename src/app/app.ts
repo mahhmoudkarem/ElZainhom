@@ -1,14 +1,75 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Navbar } from "./Layout/navbar/navbar";
-import { Footer } from "./Layout/footer/footer";
+
+import {
+  Component,
+  OnInit,
+  inject
+} from '@angular/core';
+
+import {
+  NavigationEnd,
+  Router,
+  RouterOutlet
+} from '@angular/router';
+
+import {
+  filter
+} from 'rxjs/operators';
+import { Navbar } from './Layout/navbar/navbar';
+import { Footer } from './Layout/footer/footer';
+import { PriceTicker } from './Layout/price-ticker/price-ticker';
+import { AudioAssistantService } from './Core/Services/Audio/audio-assistant-service';
+
+
+
 
 @Component({
-  imports: [RouterOutlet, Navbar, Footer],
   selector: 'app-root',
-  styleUrl: './app.css',
-  templateUrl: './app.html',
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    Navbar,
+    Footer,
+    PriceTicker
+  ],
+  templateUrl: './app.html'
 })
-export class App {
-  protected readonly title = signal('ElZainhom_FE');
+export class App implements OnInit {
+  private readonly audioAssistant = inject(AudioAssistantService);
+
+  private readonly router = inject(Router);
+
+
+  protected isWelcomePage = false;
+
+
+  ngOnInit(): void {
+
+    this.updateLayout(this.router.url);
+
+
+    this.router.events
+      .pipe(
+        filter(
+          (event): event is NavigationEnd =>
+            event instanceof NavigationEnd
+        )
+      )
+      .subscribe((event) => {
+
+        this.updateLayout(
+          event.urlAfterRedirects
+        );
+
+      });
+
+  }
+
+
+  private updateLayout(url: string): void {
+
+    this.isWelcomePage =
+      url.split('?')[0] === '/welcome';
+
+  }
+
 }

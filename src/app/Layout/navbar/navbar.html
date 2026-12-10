@@ -16,7 +16,7 @@
       >
 
         <img
-          src="images/logo-navbar.png"
+          src="images/elzainhom-logo-transparent.png"
           alt="الزينهم للدواجن"
           class="h-16 md:h-[70px] w-auto object-contain"
         >
@@ -154,6 +154,21 @@
 
               </a>
 
+              <!-- أدوية -->
+              <a
+                routerLink="/raw-materials"
+                (click)="closeMenu()"
+                class="flex items-center gap-3 px-5 py-4 text-gray-700 hover:bg-red-50 hover:text-[#F20018] transition-colors"
+              >
+
+                <i class="fa-solid fa-seedling w-5 text-[#F20018]"></i>
+
+                <span>
+                  خامات
+                </span>
+
+              </a>
+
             </div>
 
           }
@@ -161,17 +176,17 @@
         </div>
 
 
-        <!-- مقارنة الأسعار -->
+        <!--حساب الدورة -->
         <a
-          routerLink="/compare-prices"
+          routerLink="/cycle-calculator"
           routerLinkActive="text-[#F20018] font-bold"
           class="flex items-center gap-2 text-gray-800 hover:text-[#F20018] transition-colors duration-200"
         >
 
-          <i class="fa-solid fa-scale-balanced"></i>
+          <i class="fa-solid fa-calculator"></i>
 
           <span>
-            مقارنة الأسعار
+           حساب الدورة
           </span>
 
         </a>
@@ -362,6 +377,19 @@
 
               </a>
 
+              <!-- أدوية -->
+              <a
+                routerLink="/raw-materials"
+                (click)="closeMenu()"
+                class="flex items-center gap-3 px-4 py-3 text-gray-700 hover:text-[#F20018] transition"
+              >
+
+                <i class="fa-solid fa-seedling w-5"></i>
+
+                خامات
+
+              </a>
+
             </div>
 
           }
@@ -369,17 +397,17 @@
         </div>
 
 
-        <!-- مقارنة الأسعار -->
+        <!--حساب الدورة -->
         <a
-          routerLink="/compare-prices"
+          routerLink="/cycle-calculator"
           (click)="closeMenu()"
           class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-800 hover:bg-red-50 hover:text-[#F20018] transition"
         >
 
-          <i class="fa-solid fa-scale-balanced w-5"></i>
+          <i class="fa-solid fa-calculator w-5"></i>
 
           <span>
-            مقارنة الأسعار
+           حساب الدورة
           </span>
 
         </a>

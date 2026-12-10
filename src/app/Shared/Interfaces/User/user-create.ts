@@ -1,5 +1,5 @@
 export interface UserCreate {
   fullName: string;
-  phone: string;
+  phoneNumber: string;
   job: string;
 }

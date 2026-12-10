@@ -1,1 +1,473 @@
-<p>chicks works!</p>
+
+<div
+  class="min-h-screen bg-white px-4 py-10 text-white sm:px-6 lg:px-10"
+  dir="rtl"
+>
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+
+  <section class="reveal mx-auto mb-12 max-w-7xl text-center">
+
+    <span
+      class="mb-4 inline-flex items-center gap-2 rounded-full border border-[#F20D18]/30 bg-[#F20D18]/10 px-5 py-2.5 text-sm font-bold text-[#F20D18]"
+    >
+      <i class="fa-solid fa-egg"></i>
+      منتجاتنا
+    </span>
+
+    <h1
+      class="text-3xl font-black text-black leading-tight sm:text-4xl lg:text-5xl"
+    >
+      الكتاكيت
+
+      <span class="mt-2 block text-[#F20D18]">
+        بأفضل الأسعار
+      </span>
+    </h1>
+
+    <p
+      class="mx-auto mt-5 max-w-2xl text-sm leading-8 text-gray-400 sm:text-base"
+    >
+      تعرف على أنواع الكتاكيت المتاحة لدينا، واختر المنتج المناسب
+      لك وتواصل معنا لمعرفة التفاصيل والأسعار.
+    </p>
+
+  </section>
+
+
+  <!-- =====================================================
+       LOADING STATE
+  ====================================================== -->
+
+  @if (isLoading) {
+
+    <section
+      class="flex min-h-[350px] flex-col items-center justify-center py-20"
+    >
+
+      <div
+        class="h-14 w-14 animate-spin rounded-full border-4 border-gray-200 border-t-[#F20D18]"
+      ></div>
+
+      <p class="mt-5 text-sm font-semibold text-gray-400">
+        جاري تحميل الكتاكيت...
+      </p>
+
+      <p class="mt-2 text-xs text-gray-600">
+        من فضلك انتظر لحظات
+      </p>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR STATE
+  ====================================================== -->
+
+  @else if (errorMessage) {
+
+    <section
+      class="reveal mx-auto max-w-xl rounded-3xl border border-red-500/20 bg-red-500/5 p-8 text-center"
+    >
+
+      <div
+        class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F20D18]/10 text-[#F20D18]"
+      >
+        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+      </div>
+
+      <h2 class="mb-3 text-xl font-bold text-black">
+        حدث خطأ
+      </h2>
+
+      <p class="font-semibold text-red-400">
+        {{ errorMessage }}
+      </p>
+
+      <button
+        type="button"
+        (click)="loadChicks()"
+        class="mt-6 inline-flex items-center justify-center gap-3 rounded-xl bg-[#F20D18] px-7 py-3.5 font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-[#d90b15] hover:shadow-xl hover:shadow-[#F20D18]/20"
+      >
+        <i class="fa-solid fa-rotate-right"></i>
+        حاول مرة أخرى
+      </button>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY STATE
+  ====================================================== -->
+
+  @else if (chicks.length === 0) {
+
+    <section
+      class="reveal flex min-h-[300px] flex-col items-center justify-center py-20 text-center"
+    >
+
+      <div
+        class="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl bg-gray-100 text-gray-500"
+      >
+        <i class="fa-solid fa-box-open text-3xl"></i>
+      </div>
+
+      <h2 class="text-xl font-bold text-black">
+        لا توجد كتاكيت حاليًا
+      </h2>
+
+      <p class="mt-3 text-sm text-gray-500">
+        سيتم إضافة المنتجات المتاحة قريبًا.
+      </p>
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       PRODUCTS GRID
+  ====================================================== -->
+
+  @else {
+
+    <section
+      class="mx-auto grid max-w-7xl grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
+    >
+
+      @for (chick of chicks; track chick.id) {
+
+        <article
+          class="reveal group flex cursor-pointer flex-col overflow-hidden rounded-3xl border shadow-xl transition-all duration-500 hover:-translate-y-2" [ngClass]="chick.offer ? 'border-amber-400 bg-amber-50 shadow-amber-200/60 hover:border-amber-500 hover:shadow-amber-300/50' : 'border-gray-200 bg-black hover:border-[#F20D18]/50 hover:shadow-[#F20D18]/5'"
+          (click)="openChickDetails(chick)"
+          (keydown.enter)="openChickDetails(chick)"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'عرض تفاصيل ' + chick.type"
+        >
+
+          <!-- Product Image -->
+
+          <div class="relative h-52 overflow-hidden bg-white sm:h-56">
+
+            <img
+              [src]="chick.imageUrl"
+              [alt]="chick.type"
+              class="h-full w-full object-contain p-2 transition-transform duration-700 group-hover:scale-105"
+            />
+
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+            ></div>
+
+            <!-- Availability -->
+
+            <span
+              class="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-lg"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
+              متاح
+            </span>
+
+            <!-- Special Offer Badge -->
+            @if (chick.offer) {
+              <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow-lg">
+                <i class="fa-solid fa-tag"></i>
+                عرض خاص
+              </span>
+            }
+
+            <!-- View Details -->
+
+            <div
+              class="absolute bottom-4 left-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/95 text-[#0D0D0B] opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100"
+            >
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </div>
+
+          </div>
+
+
+          <!-- Product Content -->
+
+          <div class="flex flex-1 flex-col p-6" [ngClass]="chick.offer ? 'bg-amber-50' : 'bg-white'">
+
+            <div class="mb-4 flex items-start justify-between gap-3">
+
+              <h2
+                class="text-xl font-black text-[#0D0D0B] transition-colors duration-300 group-hover:text-[#F20D18]"
+              >
+                {{ chick.type }}
+              </h2>
+
+              <i
+                class="fa-solid fa-chevron-left mt-1 text-sm text-gray-500 transition-transform duration-300 group-hover:-translate-x-1 group-hover:text-[#F20D18]"
+              ></i>
+
+            </div>
+
+            <p
+              class="min-h-12 text-sm leading-7 text-gray-600"
+            >
+              {{ chick.description }}
+            </p>
+
+            @if (chick.offer && chick.offerNote) {
+              <div class="mt-4 rounded-xl border border-amber-300 bg-amber-100/80 p-3 text-sm font-semibold leading-6 text-amber-900">
+                <i class="fa-solid fa-bullhorn ml-2"></i>
+                {{ chick.offerNote }}
+              </div>
+            }
+
+
+            <!-- Price -->
+
+            <div
+              class="mt-auto border-t border-gray-200 pt-5"
+            >
+
+              <p class="text-xs font-medium text-gray-500">
+                السعر الحالي
+              </p>
+
+              <div class="mt-1 flex items-baseline gap-2">
+
+                <p
+                  class="text-2xl font-black text-[#F20D18]"
+                >
+                  {{ chick.currentPrice | number:'1.0-2' }}
+                </p>
+
+                <span class="text-sm text-gray-600">
+                  جنيه
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- Details Button -->
+
+            <button
+              type="button"
+              (click)="$event.stopPropagation(); openChickDetails(chick)"
+              class="mt-5 inline-flex w-full items-center justify-center gap-3 rounded-xl bg-gray-100 px-4 py-3.5 text-sm font-bold text-[#0D0D0B] transition-all duration-300 hover:bg-[#F20D18] hover:text-white"
+            >
+              <i class="fa-solid fa-eye"></i>
+              عرض التفاصيل
+              <i class="fa-solid fa-arrow-left text-xs"></i>
+            </button>
+
+          </div>
+
+        </article>
+
+      }
+
+    </section>
+
+  }
+
+</div>
+
+
+<!-- =========================================================
+     PRODUCT DETAILS MODAL
+========================================================== -->
+
+@if (selectedChick) {
+
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-black/80 px-4 py-4 backdrop-blur-sm"
+    dir="rtl"
+    (click)="closeChickDetails()"
+    role="presentation"
+  >
+
+    <div
+      class="relative w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-[#0D0D0B] shadow-2xl shadow-black/50"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chick-details-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- Close Button -->
+
+      <button
+        type="button"
+        (click)="closeChickDetails()"
+        aria-label="إغلاق تفاصيل المنتج"
+        class="absolute left-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white transition-all duration-300 hover:bg-[#F20D18]"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+
+      <!-- Details Image -->
+
+      <div class="relative h-32 overflow-hidden bg-white sm:h-36">
+
+        <img
+          [src]="selectedChick.imageUrl"
+          [alt]="selectedChick.type"
+          class="h-full w-full object-contain bg-white p-1"
+        />
+
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-[#0D0D0B] via-transparent to-transparent"
+        ></div>
+
+        <span
+          class="absolute right-5 top-5 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white"
+        >
+          متاح
+        </span>
+
+        @if (selectedChick.offer) {
+          <span class="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow-lg">
+            <i class="fa-solid fa-tag"></i>
+            عرض خاص
+          </span>
+        }
+
+      </div>
+
+
+      <!-- Details Content -->
+
+      <div class="p-4 sm:p-5">
+
+        <div class="mb-3">
+
+          <p class="mb-1 text-xs font-bold text-[#F20D18]">
+            <i class="fa-solid fa-egg ml-2"></i>
+            تفاصيل الكتكوت
+          </p>
+
+          <h2
+            id="chick-details-title"
+            class="text-xl font-black text-white sm:text-2xl"
+          >
+            {{ selectedChick.type }}
+          </h2>
+
+        </div>
+
+
+        <!-- Description -->
+
+        <div class="mb-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
+
+          <div class="mb-2 flex items-center gap-2">
+
+            <div
+              class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F20D18]/10 text-[#F20D18]"
+            >
+              <i class="fa-solid fa-align-right"></i>
+            </div>
+
+            <h3 class="text-sm font-bold text-white">
+              وصف الكتكوت
+            </h3>
+
+          </div>
+
+          <p class="line-clamp-2 text-xs leading-6 text-gray-400">
+            {{ selectedChick.description }}
+          </p>
+
+        </div>
+
+        @if (selectedChick.offer && selectedChick.offerNote) {
+          <div class="mb-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-3">
+            <p class="mb-1 text-xs font-bold text-amber-300">
+              <i class="fa-solid fa-bullhorn ml-2"></i>
+              تفاصيل العرض
+            </p>
+            <p class="text-sm leading-6 text-amber-100">
+              {{ selectedChick.offerNote }}
+            </p>
+          </div>
+        }
+
+        <!-- Price -->
+
+        <div class="mb-3 rounded-2xl border border-[#F20D18]/20 bg-[#F20D18]/5 p-3">
+
+          <p class="mb-1 text-xs text-gray-400">
+            السعر الحالي
+          </p>
+
+          <div class="flex items-baseline gap-2">
+
+            <p class="text-2xl font-black text-[#F20D18]">
+              {{ selectedChick.currentPrice | number:'1.0-2' }}
+            </p>
+
+            <span class="font-medium text-gray-400">
+              جنيه
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- Contact Buttons -->
+
+        <div class="grid grid-cols-2 gap-2">
+
+          <!-- WhatsApp -->
+
+          <a
+            [href]="getWhatsAppLink()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-[#1ebe5d] hover:shadow-lg"
+          >
+            <i class="fa-brands fa-whatsapp text-xl"></i>
+            تواصل واتساب
+          </a>
+
+
+          <!-- Telegram -->
+
+          <a
+            [href]="telegramChannel"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#229ED9] px-3 py-3 text-sm font-bold text-white transition-all duration-300 hover:bg-[#168ac2] hover:shadow-lg"
+          >
+            <i class="fa-brands fa-telegram text-xl"></i>
+            تواصل تليجرام
+          </a>
+
+        </div>
+
+
+        <!-- Close -->
+
+        <button
+          type="button"
+          (click)="closeChickDetails()"
+          class="col-span-2 mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm font-bold text-gray-300 transition-all duration-300 hover:bg-white/10 hover:text-white"
+        >
+          <i class="fa-solid fa-arrow-right"></i>
+          العودة للكتاكيت
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+}

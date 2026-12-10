@@ -1,3 +1,17 @@
-<app-navbar></app-navbar>
+
+@if (!isWelcomePage) {
+
+  <app-navbar></app-navbar>
+
+  <app-price-ticker></app-price-ticker>
+
+}
+
 <router-outlet></router-outlet>
-<app-footer class="fixed-bottom"></app-footer>
+
+
+@if (!isWelcomePage) {
+
+  <app-footer class="fixed-bottom"></app-footer>
+
+}

@@ -1,0 +1,132 @@
+
+<section
+  class="price-ticker"
+  dir="rtl"
+>
+  <div class="ticker-wrapper">
+
+    <!-- Fixed Label -->
+    <div class="ticker-label">
+
+      <i class="fa-solid fa-chart-line"></i>
+
+      <span>أسعار اليوم</span>
+
+    </div>
+
+
+    <!-- Ticker Content -->
+    <div class="ticker-content">
+
+      @if (isLoading) {
+
+        <div class="ticker-message">
+          جاري تحميل الأسعار...
+        </div>
+
+      } @else if (errorMessage) {
+
+        <div class="ticker-message">
+          {{ errorMessage }}
+        </div>
+
+      } @else if (duplicatedPrices.length > 0) {
+
+        <div class="price-track">
+
+          @for (
+            item of duplicatedPrices;
+            track item.id + '-' + $index
+          ) {
+
+            <div class="price-item">
+
+              <!-- Product Name -->
+              <span class="product-name">
+                {{ item.name }}
+              </span>
+
+
+              <!-- Current Price -->
+              <strong class="current-price">
+
+                {{ item.currentPrice | number:'1.0-2' }}
+
+                جنيه
+
+              </strong>
+
+
+              <!-- Price Trend -->
+              @switch (item.trend) {
+
+                @case ('Up') {
+
+                  <span class="trend trend-up">
+
+                    <i class="fa-solid fa-arrow-up"></i>
+
+                    <span>
+                      +{{ item.difference | number:'1.0-2' }}
+                    </span>
+
+                  </span>
+
+                }
+
+                @case ('Down') {
+
+                  <span class="trend trend-down">
+
+                    <i class="fa-solid fa-arrow-down"></i>
+
+                    <span>
+                      {{ item.difference | number:'1.0-2' }}
+                    </span>
+
+                  </span>
+
+                }
+
+                @default {
+
+                  <span class="trend trend-stable">
+
+                    <i class="fa-solid fa-minus"></i>
+
+                    <span>ثابت</span>
+
+                  </span>
+
+                }
+
+              }
+
+            </div>
+
+
+            <!-- Separator -->
+            @if (!$last) {
+
+              <span class="ticker-separator">
+                •
+              </span>
+
+            }
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="ticker-message">
+          لا توجد أسعار متاحة حاليًا
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+</section>
