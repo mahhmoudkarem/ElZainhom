@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://YOUR-DOMAIN.com/home</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/chicks</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/chicken</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/medicines</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/feed</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/raw-materials</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/cycle-calculator</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/about</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/compare-prices</loc></url>
-  <url><loc>https://YOUR-DOMAIN.com/contact</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/home</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/chicks</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/chicken</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/medicines</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/feed</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/raw-materials</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/cycle-calculator</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/about</loc></url>
+  <url><loc>https://el-zainhom.vercel.app/contact</loc></url>
 </urlset>

@@ -12,7 +12,6 @@ import { MedicineProduct } from './pages/medicine-product/medicine-product';
 import { NotFound } from './pages/not-found/not-found';
 import { About } from './pages/about/about';
 import { Contact } from './pages/contact/contact';
-import { ComparePrices } from './pages/compare-prices/compare-prices';
 import { CycleCalculator } from './pages/cycle-calculator/cycle-calculator';
 import { RawMaterials } from './pages/raw-materials/raw-materials';
 import { Cart } from './pages/cart/cart';
@@ -113,12 +112,7 @@ export const routes: Routes = [
     component: About,
     canActivate: [registrationGuard]
   },
-  {
-    path: 'compare-prices',
-    title: 'مقارنة الأسعار', data: { description: 'قارن أسعار الفراخ والكتاكيت.' },
-    component: ComparePrices,
-    canActivate: [registrationGuard]
-  },
+  { path: 'compare-prices', redirectTo: 'home' },
   {
     path: 'contact',
     title: 'تواصل معنا', data: { description: 'أرقام الزينهم للدواجن وقنوات واتساب وتليجرام.' },

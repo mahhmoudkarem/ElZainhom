@@ -79,6 +79,11 @@ export class CycleCalculator implements OnInit, OnDestroy {
   draft: Draft | null = null;
   barnIndex = 0;
   dirty = false;
+  quick = false;
+  // The entry screen: quick calculation or my cycles.
+  choosing = true;
+  // A quick calculation waiting for the password before it can be saved.
+  private pending: { draft: Draft; quick: boolean } | null = null;
 
   busy = false;
   exporting = false;
@@ -140,7 +145,13 @@ export class CycleCalculator implements OnInit, OnDestroy {
         this.password = '';
         this.ownerName = result.fullName;
         this.busy = false;
-        this.load();
+        const pending = this.pending;
+        this.pending = null;
+        this.load(pending ? () => {
+          this.draft = pending.draft;
+          this.quick = pending.quick;
+          this.save();
+        } : undefined);
       },
       error: (error) => this.failFrom(error),
     });
@@ -154,12 +165,44 @@ export class CycleCalculator implements OnInit, OnDestroy {
 
   // ---------- cycles ----------
 
-  load(): void {
+  // One barn, no cycle details and no password until the user saves.
+  startQuick(): void {
+    if (!this.confirmDiscard()) return;
+    this.pending = null;
+    this.draft = {
+      id: null,
+      name: 'حساب سريع',
+      number: null,
+      companyName: null,
+      startedAt: null,
+      endedAt: null,
+      dateInput: '',
+      barns: [newBarn(1)],
+    };
+    this.quick = true;
+    this.choosing = false;
+    this.barnIndex = 0;
+    this.dirty = false;
+    this.error = this.message = '';
+  }
+
+  showCycles(): void {
+    if (!this.confirmDiscard()) return;
+    this.pending = null;
+    this.draft = null;
+    this.quick = false;
+    this.choosing = false;
+    this.dirty = false;
+    this.error = this.message = '';
+  }
+
+  load(then?: () => void): void {
     this.start();
     this.cycleService.list().subscribe({
       next: (cycles) => {
         this.cycles = cycles;
         this.done();
+        then?.();
       },
       error: (error) => this.failFrom(error),
     });
@@ -191,12 +234,14 @@ export class CycleCalculator implements OnInit, OnDestroy {
       dateInput: localDate(startedAt),
       barns: [barn],
     };
+    this.quick = false;
     this.barnIndex = 0;
     this.dirty = true;
     this.error = this.message = '';
   }
 
   open(cycle: Cycle): void {
+    this.quick = false;
     this.draft = { ...structuredClone(cycle), dateInput: localDate(cycle.startedAt) };
     this.barnIndex = 0;
     this.dirty = false;
@@ -236,6 +281,14 @@ export class CycleCalculator implements OnInit, OnDestroy {
     const draft = this.draft!;
     const problem = this.validate(draft);
     if (problem) return this.fail(problem);
+
+    if (!this.signedIn) {
+      this.pending = { draft, quick: this.quick };
+      this.draft = null;
+      this.error = '';
+      this.message = 'اكتب رقم موبايلك وباسورد، والحساب هيتحفظ في دوراتك.';
+      return;
+    }
 
     this.start();
     this.cycleService.save(draft.id, this.toInput(draft)).subscribe({
@@ -394,6 +447,8 @@ export class CycleCalculator implements OnInit, OnDestroy {
     this.draft = null;
     this.dirty = false;
     this.password = '';
+    this.quick = false;
+    this.choosing = true;
     this.error = this.message = '';
   }
 

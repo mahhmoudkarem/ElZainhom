@@ -11,7 +11,31 @@
     <p role="status" class="rounded-xl border border-green-200 bg-green-50 p-3 font-bold text-green-700">{{ message }}</p>
   }
 
-  @if (ready && !signedIn) {
+  @if (ready && choosing) {
+    <div class="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
+      <button type="button" (click)="startQuick()" class="rounded-2xl border-2 border-gray-200 bg-white p-6 text-center shadow-sm transition hover:border-red-600">
+        <i class="fa-solid fa-calculator text-3xl text-red-600" aria-hidden="true"></i>
+        <span class="mt-3 block text-xl font-extrabold text-gray-900">حساب دورة سريعة</span>
+        <span class="mt-1 block text-sm text-gray-500">اكتب الأرقام واعرف الربح على طول، من غير باسورد.</span>
+      </button>
+      <button type="button" (click)="showCycles()" class="rounded-2xl border-2 border-gray-200 bg-white p-6 text-center shadow-sm transition hover:border-red-600">
+        <i class="fa-solid fa-folder-open text-3xl text-red-600" aria-hidden="true"></i>
+        <span class="mt-3 block text-xl font-extrabold text-gray-900">دوراتي</span>
+        <span class="mt-1 block text-sm text-gray-500">دوراتك وعنابرك المحفوظة.</span>
+      </button>
+    </div>
+  }
+
+  @if (ready && !choosing) {
+    <div class="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 sm:max-w-sm">
+      <button type="button" (click)="startQuick()" [attr.aria-pressed]="quick" class="rounded-lg py-2 text-sm font-bold"
+        [class]="quick ? 'bg-white text-red-600 shadow-sm' : 'text-gray-500'">حساب سريع</button>
+      <button type="button" (click)="showCycles()" [attr.aria-pressed]="!quick" class="rounded-lg py-2 text-sm font-bold"
+        [class]="!quick ? 'bg-white text-red-600 shadow-sm' : 'text-gray-500'">دوراتي</button>
+    </div>
+  }
+
+  @if (ready && !choosing && !signedIn && !draft) {
     <!-- ---------- password ---------- -->
     <form (ngSubmit)="signIn()" class="mx-auto max-w-md space-y-4 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
       <h2 class="text-xl font-bold text-gray-900">دخول دوراتي</h2>
@@ -27,7 +51,7 @@
     </form>
   }
 
-  @if (ready && signedIn && !draft) {
+  @if (ready && !choosing && signedIn && !draft) {
     <!-- ---------- list ---------- -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-xl font-bold text-gray-900">دوراتي ({{ cycles.length }})</h2>
@@ -71,8 +95,9 @@
     }
   }
 
-  @if (ready && signedIn && draft) {
+  @if (ready && draft) {
     <!-- ---------- editor ---------- -->
+    @if (!quick) {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <button type="button" (click)="back()" class="btn-light">→ كل الدورات</button>
       @if (draft.endedAt) {
@@ -124,9 +149,11 @@
         <button type="button" (click)="addBarn(true)" class="btn-light">نسخ العنبر الحالي</button>
       }
     </div>
+    }
 
     <fieldset [disabled]="!!draft.endedAt" class="space-y-5">
       <section class="card">
+        @if (!quick) {
         <div class="mb-4 flex flex-wrap items-end gap-3">
           <label class="label">اسم العنبر
             <input [(ngModel)]="barn.name" (ngModelChange)="changed()" maxlength="50" class="field" />
@@ -138,6 +165,7 @@
             <button type="button" (click)="removeBarn()" class="btn-light text-red-600">حذف العنبر</button>
           }
         </div>
+        }
 
         <h2 class="section-title">الكتاكيت والبيع</h2>
         <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
@@ -199,7 +227,7 @@
           <thead class="bg-gray-50 text-gray-500">
             <tr>
               <th class="p-3">البند</th>
-              <th class="p-3">{{ barn.name }}</th>
+              <th class="p-3">{{ quick ? 'القيمة' : barn.name }}</th>
               @if (draft.barns.length > 1) { <th class="p-3">إجمالي {{ draft.barns.length }} عنابر</th> }
             </tr>
           </thead>
@@ -222,12 +250,24 @@
       </div>
     </section>
 
+    @if (quick) {
+      <div class="sticky bottom-3 z-40 ml-14 flex items-center justify-between gap-3 rounded-xl px-4 py-3 font-extrabold text-white shadow-lg"
+        [class]="totals.netProfit >= 0 ? 'bg-green-700' : 'bg-red-700'" aria-live="polite">
+        <span class="text-sm">{{ totals.netProfit >= 0 ? 'صافي الربح' : 'صافي الخسارة' }}</span>
+        <span class="text-xl">{{ format(totals.netProfit) }} ج.م</span>
+      </div>
+      <label class="label">اسم الحساب (هيظهر في الحفظ والـ PDF)
+        <input [(ngModel)]="draft.name" (ngModelChange)="changed()" maxlength="100" class="field" />
+      </label>
+    }
+
     <!-- ---------- actions ---------- -->
     <div class="flex flex-wrap gap-3">
       @if (!draft.endedAt) {
         <button type="button" (click)="save()" [disabled]="busy" class="btn-primary flex-1">{{ busy ? 'جاري الحفظ...' : 'حفظ الدورة' }}</button>
       }
       <button type="button" (click)="downloadPdf()" [disabled]="exporting" class="btn-dark flex-1">{{ exporting ? 'جاري تجهيز الملف...' : 'تحميل PDF' }}</button>
+      @if (quick) { <button type="button" (click)="startQuick()" class="btn-light">مسح البيانات</button> }
       @if (draft.id !== null) {
         @if (!draft.endedAt) { <button type="button" (click)="endCycle()" [disabled]="busy" class="btn-light">إنهاء الدورة</button> }
         <button type="button" (click)="remove(draft)" [disabled]="busy" class="btn-light text-red-600">حذف الدورة</button>

@@ -281,7 +281,7 @@
 
     <!-- Cards -->
     <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6"
     >
 
       <!-- Chicks -->
@@ -424,7 +424,60 @@
           </h3>
 
           <p class="text-gray-600 leading-7 mb-5">
-            أسعار الخامات والأعلاف والعروض المتاحة.
+            أسعار الأعلاف والعروض المتاحة.
+          </p>
+
+          <a
+            
+            class="group/link inline-flex items-center gap-2 text-[#F20D18] font-bold hover:text-black transition-colors"
+          >
+            عرض المنتجات
+
+            <i
+              class="fa-solid fa-arrow-left text-sm transition-transform duration-300 group-hover/link:-translate-x-1"
+            ></i>
+          </a>
+
+        </div>
+
+      </div>
+
+
+      <!-- Raw materials -->
+      <div
+      routerLink="/raw-materials"
+        class="reveal reveal-delay-2 group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2"
+      >
+
+        <div class="relative h-64 overflow-hidden">
+
+          <img
+            src="images/raw-materials.jpg"
+            alt="خامات"
+            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          >
+
+          <div
+            class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"
+          ></div>
+
+          <div
+            class="absolute bottom-4 right-4 bg-[#F20D18] text-white w-12 h-12 rounded-xl flex items-center justify-center shadow-lg"
+          >
+            <i class="fa-solid fa-seedling text-xl"></i>
+          </div>
+
+        </div>
+
+
+        <div class="p-6 text-center">
+
+          <h3 class="text-2xl font-black text-black mb-3">
+            خامات
+          </h3>
+
+          <p class="text-gray-600 leading-7 mb-5">
+            أسعار الخامات والعروض المتاحة.
           </p>
 
           <a
