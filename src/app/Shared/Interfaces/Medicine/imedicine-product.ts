@@ -4,6 +4,7 @@ export interface IMedicineProduct {
   companyName: string;
   therapeuticUse: string;
   notes?: string | null;
+  section?: string | null;
   imageUrl?: string | null;
   medicineCategoryId: number;
   medicineCategoryName: string;

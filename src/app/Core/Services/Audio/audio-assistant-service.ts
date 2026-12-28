@@ -8,6 +8,7 @@ import {
   Injectable,
   OnDestroy,
   PLATFORM_ID,
+  signal,
 } from '@angular/core';
 
 import {
@@ -28,7 +29,11 @@ export class AudioAssistantService implements OnDestroy {
   private audio: HTMLAudioElement | null = null;
   private routerSubscription?: Subscription;
 
-  private isMuted = false;
+  // Remembered between visits; the floating button reads it.
+  readonly muted = signal(false);
+  private get isMuted(): boolean {
+    return this.muted();
+  }
   private userInteracted = false;
   private currentRoute = '';
 
@@ -56,6 +61,7 @@ export class AudioAssistantService implements OnDestroy {
       return;
     }
 
+    this.muted.set(this.readMuted());
     this.audio = new Audio();
     this.audio.preload = 'auto';
     this.audio.volume = 1;
@@ -217,13 +223,14 @@ export class AudioAssistantService implements OnDestroy {
   }
 
   mute(): void {
-    this.isMuted = true;
+    this.remember(true);
     this.audio?.pause();
   }
 
   unmute(): void {
-    this.isMuted = false;
+    this.remember(false);
 
+    // playForRoute skips a file that is already loaded and playing, so this resumes the current page.
     if (this.currentRoute) {
       this.playForRoute(this.currentRoute);
     }
@@ -231,6 +238,23 @@ export class AudioAssistantService implements OnDestroy {
 
   toggleMute(): void {
     this.isMuted ? this.unmute() : this.mute();
+  }
+
+  private readMuted(): boolean {
+    try {
+      return localStorage.getItem('alzainhom_audio_muted') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private remember(muted: boolean): void {
+    this.muted.set(muted);
+    try {
+      localStorage.setItem('alzainhom_audio_muted', muted ? '1' : '0');
+    } catch {
+      // Storage blocked: the choice lasts until the page closes.
+    }
   }
 
   setVolume(volume: number): void {

@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -13,7 +14,7 @@ import { UserUpdate } from '../../../Shared/Interfaces/User/user-update';
 })
 export class UserService {
 
-  private readonly apiUrl = 'http://localhost:5113/api/User';
+  private readonly apiUrl = `${environment.apiUrl}/api/User`;
 
   constructor(private http: HttpClient) {}
 

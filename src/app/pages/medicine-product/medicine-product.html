@@ -107,10 +107,22 @@
 
   <!-- PRODUCTS GRID -->
   @else {
+    @if (sections.length) {
+      <div class="mx-auto mb-8 flex max-w-7xl flex-wrap justify-center gap-2" role="group" aria-label="تقسيمات الأدوية">
+        @for (name of [''].concat(sections); track name) {
+          <button type="button" (click)="selectSection(name)" [attr.aria-pressed]="selectedSection === name"
+            class="rounded-full border px-4 py-2 text-sm font-bold transition"
+            [class]="selectedSection === name ? 'border-[#F20D18] bg-[#F20D18] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#F20D18]'">
+            {{ name || 'الكل' }}
+          </button>
+        }
+      </div>
+    }
+
     <section
       class="mx-auto grid max-w-7xl grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3"
     >
-      @for (product of products; track product.id) {
+      @for (product of visibleProducts; track product.id) {
         <article
           class="reveal group relative flex cursor-pointer flex-col overflow-hidden rounded-3xl border shadow-lg transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
           [ngClass]="product.offer ? 'border-amber-300 bg-amber-50 shadow-amber-100 hover:border-amber-400' : 'border-gray-200 bg-white hover:border-[#F20D18]/40'"
@@ -207,6 +219,7 @@
                   </span>
                 </div>
               }
+            <app-add-to-cart kind="medicine" [productId]="product.id" [name]="product.name" [imageUrl]="product.imageUrl" />
             </div>
 
             <!-- DETAILS BUTTON -->

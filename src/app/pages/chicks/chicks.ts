@@ -1,3 +1,4 @@
+import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
   Component,
@@ -27,7 +28,7 @@ import {
 @Component({
   selector: 'app-chicks',
   standalone: true,
-  imports: [
+  imports: [AddToCart, 
     CommonModule,
     DecimalPipe,
     RouterModule

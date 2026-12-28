@@ -34,7 +34,7 @@ import { AudioAssistantService } from './Core/Services/Audio/audio-assistant-ser
   templateUrl: './app.html'
 })
 export class App implements OnInit {
-  private readonly audioAssistant = inject(AudioAssistantService);
+  protected readonly audioAssistant = inject(AudioAssistantService);
 
   private readonly router = inject(Router);
 

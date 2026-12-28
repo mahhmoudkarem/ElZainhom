@@ -1,3 +1,4 @@
+import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
   Component,
@@ -25,7 +26,7 @@ import { MedicineService } from '../../Core/Services/Medicines/medicine-service'
 @Component({
   selector: 'app-medicine-product',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [AddToCart, CommonModule, RouterModule],
   templateUrl: './medicine-product.html',
   styleUrl: './medicine-product.css'
 })
@@ -44,6 +45,29 @@ export class MedicineProduct implements OnInit {
   selectedProduct: IMedicineProduct | null = null;
   categoryName = '';
   isLoading = false;
+  selectedSection = '';
+
+  // The client's order; sections added later from the dashboard come after.
+  private readonly sectionOrder = ['مضاد الكوكسيديا', 'مضاد الكولسترديا', 'رافع مناعة', 'مضاد حيوي',
+    'فيتامينات', 'مطهر معوي', 'موسع شعب - سموم - منشط'];
+
+  get sections(): string[] {
+    const rank = (name: string) => (this.sectionOrder.indexOf(name) + 1) || 100;
+    return [...new Set(this.products.map(item => item.section ?? '').filter(Boolean))]
+      .sort((a, b) => rank(a) - rank(b));
+  }
+
+  get visibleProducts(): IMedicineProduct[] {
+    return this.selectedSection
+      ? this.products.filter(item => item.section === this.selectedSection)
+      : this.products;
+  }
+
+  selectSection(name: string): void {
+    this.selectedSection = name;
+    // Cards created by the new filter need the reveal animation too.
+    setTimeout(() => this.initializeRevealAnimation());
+  }
   errorMessage = '';
 
   ngOnInit(): void {
@@ -57,6 +81,7 @@ export class MedicineProduct implements OnInit {
       }
 
       this.categoryId = id;
+      this.selectedSection = '';
       this.loadCategoryName();
       this.loadProducts();
     });

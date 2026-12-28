@@ -1,3 +1,4 @@
+import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
   Component,
@@ -21,7 +22,7 @@ import { ChickenService } from '../../Core/Services/Chicken/chicken';
 @Component({
   selector: 'app-chicken',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, RouterModule],
+  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './chicken.html',
   styleUrl: './chicken.css'
 })

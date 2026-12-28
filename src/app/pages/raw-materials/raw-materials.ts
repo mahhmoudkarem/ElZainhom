@@ -1,3 +1,4 @@
+import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
   Component,
@@ -21,7 +22,7 @@ import { RawMaterialsService } from '../../Core/Services/RowMatrials/row-matrial
 @Component({
   selector: 'app-raw-materials',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, RouterModule],
+  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './raw-materials.html',
   styleUrl: './raw-materials.css'
 })

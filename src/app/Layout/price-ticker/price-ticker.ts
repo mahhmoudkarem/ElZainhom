@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectorRef, Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -25,6 +26,7 @@ interface PriceSource {
   id: number;
   type: string;
   currentPrice: number;
+  currentActualPrice?: number | null;
   prices?: PriceHistory[];
 }
 
@@ -33,6 +35,7 @@ interface PriceTickerItem {
   name: string;
   category: 'Chicks' | 'Chicken';
   currentPrice: number;
+  actualPrice: number | null;
   previousPrice: number | null;
   difference: number | null;
   trend: PriceTrend;
@@ -79,7 +82,11 @@ export class PriceTicker implements OnInit {
   // LOADING & ERROR
   // =========================================================
 
-  protected isLoading = false;
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  // Starts true so prerendered pages show "loading", not "no prices".
+  protected isLoading = true;
 
   protected errorMessage = '';
 
@@ -89,7 +96,8 @@ export class PriceTicker implements OnInit {
   // =========================================================
 
   ngOnInit(): void {
-    this.loadPrices();
+    // Never bake prices into the prerendered HTML.
+    if (isPlatformBrowser(this.platformId)) this.loadPrices();
   }
 
 
@@ -223,6 +231,8 @@ export class PriceTicker implements OnInit {
 
         this.isLoading = false;
 
+        this.cdr.markForCheck();
+
       },
 
 
@@ -239,6 +249,9 @@ export class PriceTicker implements OnInit {
 
 
         this.isLoading = false;
+
+
+        this.cdr.markForCheck();
 
       }
 
@@ -376,6 +389,9 @@ export class PriceTicker implements OnInit {
 
       currentPrice:
         latestPrice,
+
+      actualPrice:
+        product.currentActualPrice || null,
 
       previousPrice,
 

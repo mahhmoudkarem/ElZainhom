@@ -15,3 +15,12 @@
   <app-footer class="fixed-bottom"></app-footer>
 
 }
+
+<!-- On every page, including welcome. Sits under product popups (z-100). -->
+<button type="button" (click)="audioAssistant.toggleMute()"
+  class="fixed bottom-4 left-4 z-90 flex h-12 w-12 items-center justify-center rounded-full bg-[#F20D18] text-white shadow-lg ring-2 ring-white"
+  [attr.aria-label]="audioAssistant.muted() ? 'تشغيل الصوت' : 'إيقاف الصوت'"
+  [attr.aria-pressed]="audioAssistant.muted()"
+  [title]="audioAssistant.muted() ? 'تشغيل الصوت' : 'إيقاف الصوت'">
+  <i class="fa-solid text-lg" [class.fa-volume-high]="!audioAssistant.muted()" [class.fa-volume-xmark]="audioAssistant.muted()"></i>
+</button>

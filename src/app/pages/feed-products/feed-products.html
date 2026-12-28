@@ -240,6 +240,8 @@
             </div>
 
             <!-- DETAILS BUTTON -->
+            <app-add-to-cart kind="feed" [productId]="product.id" [name]="product.nameAr" [imageUrl]="product.imageUrl" />
+
             <button
               type="button"
               (click)="$event.stopPropagation(); openProductDetails(product)"

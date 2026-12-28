@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -16,16 +17,16 @@ export class FeedService {
   private readonly http = inject(HttpClient);
 
   private readonly companiesApiUrl =
-    'http://localhost:5113/api/FeedCompany';
+    `${environment.apiUrl}/api/FeedCompany`;
 
   private readonly typesApiUrl =
-    'http://localhost:5113/api/FeedType';
+    `${environment.apiUrl}/api/FeedType`;
 
   private readonly productsApiUrl =
-    'http://localhost:5113/api/FeedProduct';
+    `${environment.apiUrl}/api/FeedProduct`;
 
   private readonly newsApiUrl =
-    'http://localhost:5113/api/FeedNews';
+    `${environment.apiUrl}/api/FeedNews`;
 
   // ==================== Feed Companies ====================
 

@@ -237,7 +237,7 @@
             >
 
               <p class="text-xs font-medium text-gray-500">
-                السعر الحالي
+                {{ chicken.currentActualPrice ? 'سعر البيع' : 'السعر الحالي' }}
               </p>
 
               <div class="mt-1 flex items-baseline gap-2">
@@ -253,11 +253,16 @@
                 </span>
 
               </div>
+              @if (chicken.currentActualPrice) {
+                <p class="mt-2 text-sm font-bold text-gray-700">السعر الفعلي: {{ chicken.currentActualPrice | number:'1.0-2' }} جنيه</p>
+              }
 
             </div>
 
 
             <!-- Details Button -->
+
+            <app-add-to-cart kind="chicken" [productId]="chicken.id" [name]="chicken.type" [imageUrl]="chicken.imageUrl" />
 
             <button
               type="button"
@@ -406,7 +411,7 @@
           [ngClass]="selectedChicken.offer ? 'border-amber-400/30 bg-amber-400/10' : 'border-[#F20D18]/20 bg-[#F20D18]/5'">
 
           <p class="mb-1 text-xs text-gray-400">
-            السعر الحالي
+            {{ selectedChicken.currentActualPrice ? 'سعر البيع' : 'السعر الحالي' }}
           </p>
 
           <div class="flex items-baseline gap-2">
@@ -421,6 +426,9 @@
             </span>
 
           </div>
+              @if (selectedChicken.currentActualPrice) {
+                <p class="mt-2 text-sm font-bold text-gray-300">السعر الفعلي: {{ selectedChicken.currentActualPrice | number:'1.0-2' }} جنيه</p>
+              }
 
         </div>
 

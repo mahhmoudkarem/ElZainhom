@@ -1,0 +1,30 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { CartService } from '../Core/Services/Cart/cart-service';
+
+@Component({
+  selector: 'app-add-to-cart',
+  // Cards open a details popup on click/Enter; the button must not trigger that.
+  host: { class: 'block', '(click)': '$event.stopPropagation()', '(keydown.enter)': '$event.stopPropagation()' },
+  template: `
+    <button type="button" (click)="add()"
+      class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F20D18] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#d90b15]">
+      <i class="fa-solid fa-cart-plus"></i>
+      <span aria-live="polite">{{ quantity() ? 'في السلة (' + quantity() + ') — إضافة كمان' : 'أضف إلى السلة' }}</span>
+    </button>
+  `
+})
+export class AddToCart {
+  private readonly cart = inject(CartService);
+
+  readonly kind = input.required<'chicken' | 'chick' | 'feed' | 'medicine' | 'material'>();
+  readonly productId = input.required<number>();
+  readonly name = input.required<string>();
+  readonly imageUrl = input<string | null | undefined>('');
+
+  private readonly key = computed(() => `${this.kind()}-${this.productId()}`);
+  readonly quantity = computed(() => this.cart.items().find(x => x.key === this.key())?.quantity ?? 0);
+
+  add(): void {
+    this.cart.add({ key: this.key(), name: this.name(), imageUrl: this.imageUrl() ?? '' });
+  }
+}

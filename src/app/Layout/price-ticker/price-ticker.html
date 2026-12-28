@@ -50,9 +50,11 @@
               <!-- Current Price -->
               <strong class="current-price">
 
+                @if (item.actualPrice) { بيع }
                 {{ item.currentPrice | number:'1.0-2' }}
 
                 جنيه
+                @if (item.actualPrice) { | فعلي {{ item.actualPrice | number:'1.0-2' }} }
 
               </strong>
 

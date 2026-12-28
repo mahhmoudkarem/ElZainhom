@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -12,7 +13,7 @@ export class RawMaterialsService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl =
-    'http://localhost:5113/api/RawMaterial';
+    `${environment.apiUrl}/api/RawMaterial`;
 
   // ==================== Raw Materials ====================
 

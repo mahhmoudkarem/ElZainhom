@@ -255,6 +255,8 @@
 
             <!-- Details Button -->
 
+            <app-add-to-cart kind="chick" [productId]="chick.id" [name]="chick.type" [imageUrl]="chick.imageUrl" />
+
             <button
               type="button"
               (click)="$event.stopPropagation(); openChickDetails(chick)"

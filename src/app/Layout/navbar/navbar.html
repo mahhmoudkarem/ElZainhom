@@ -210,6 +210,15 @@
       </div>
 
 
+      <a routerLink="/cart" (click)="closeMenu()" routerLinkActive="text-[#F20018]"
+        class="relative ms-auto flex h-11 w-11 items-center justify-center rounded-xl bg-gray-100 text-black hover:text-[#F20018] md:ms-0"
+        [attr.aria-label]="'سلة الطلبات، ' + cart.count() + ' منتج'">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        @if (cart.count()) {
+          <span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F20018] px-1 text-[11px] font-bold text-white">{{ cart.count() }}</span>
+        }
+      </a>
+
       <!-- Desktop Contact Button -->
       <div class="hidden md:block">
 

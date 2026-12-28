@@ -275,6 +275,8 @@
 
             <!-- Details Button -->
 
+            <app-add-to-cart kind="material" [productId]="material.id" [name]="material.nameAr" [imageUrl]="material.imageUrl" />
+
             <button
               type="button"
               (click)="$event.stopPropagation(); openMaterialDetails(material)"

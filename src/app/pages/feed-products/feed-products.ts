@@ -1,3 +1,4 @@
+import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
   Component,
@@ -24,7 +25,7 @@ import { FeedService } from '../../Core/Services/Feed/feed-service';
 @Component({
   selector: 'app-feed-products',
   standalone: true,
-  imports: [CommonModule, DecimalPipe, RouterModule],
+  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './feed-products.html',
   styleUrl: './feed-products.css'
 })

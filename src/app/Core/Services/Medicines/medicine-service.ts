@@ -1,3 +1,4 @@
+import { environment } from '../../../../environments/environment';
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -14,10 +15,10 @@ export class MedicineService {
   private readonly http = inject(HttpClient);
 
   private readonly medicinesApiUrl =
-    'http://localhost:5113/api/Medicine';
+    `${environment.apiUrl}/api/Medicine`;
 
   private readonly categoriesApiUrl =
-    'http://localhost:5113/api/MedicineCategory';
+    `${environment.apiUrl}/api/MedicineCategory`;
 
   // ==================== Medicine Categories ====================
 
