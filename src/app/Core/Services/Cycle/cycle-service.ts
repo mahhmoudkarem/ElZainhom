@@ -50,8 +50,8 @@ export class CycleService {
       : this.http.put<Cycle>(`${this.url}/${id}`, cycle, this.options());
   }
 
-  end(id: number): Observable<Cycle> {
-    return this.http.post<Cycle>(`${this.url}/${id}/end`, {}, this.options());
+  end(id: number, endedAt: string): Observable<Cycle> {
+    return this.http.post<Cycle>(`${this.url}/${id}/end`, { endedAt }, this.options());
   }
 
   remove(id: number): Observable<unknown> {

@@ -80,9 +80,13 @@
               {{ cycle.barns.length }} عنبر
             </p>
             <p class="mt-1 text-sm text-gray-500">بدأت {{ date(cycle.startedAt) }} · العمر {{ age(cycle)?.days }} يوم</p>
-            <p class="mt-3 font-extrabold" [class]="cycleTotals(cycle).netProfit >= 0 ? 'text-green-700' : 'text-red-700'">
-              {{ cycleTotals(cycle).netProfit >= 0 ? 'ربح' : 'خسارة' }}: {{ format(cycleTotals(cycle).netProfit) }} ج.م
-            </p>
+            @if (cycleFinal(cycle)) {
+              <p class="mt-3 font-extrabold" [class]="cycleTotals(cycle).netProfit >= 0 ? 'text-green-700' : 'text-red-700'">
+                {{ cycleTotals(cycle).netProfit >= 0 ? 'ربح' : 'خسارة' }}{{ cycle.barns[0].actual ? '' : ' متوقع' }}: {{ format(cycleTotals(cycle).netProfit) }} ج.م
+              </p>
+            } @else {
+              <p class="mt-3 font-extrabold text-gray-700">المصروفات لحد دلوقتي: {{ format(cycleTotals(cycle).totalCosts) }} ج.م</p>
+            }
             <div class="mt-4 flex gap-2">
               <button type="button" (click)="open(cycle)" class="btn-primary flex-1">فتح</button>
               <button type="button" (click)="remove(cycle)" class="btn-light">حذف</button>
@@ -113,15 +117,15 @@
           <label class="label">اسم الدورة
             <input [(ngModel)]="draft.name" (ngModelChange)="changed()" maxlength="100" class="field" />
           </label>
-          <label class="label">رقم الدورة (اختياري)
-            <input [(ngModel)]="draft.number" (ngModelChange)="changed()" maxlength="20" class="field" />
+          <label class="label">رقم الدورة
+            <input [(ngModel)]="draft.number" (ngModelChange)="changed()" maxlength="20" placeholder="تلقائي" class="field" />
           </label>
-          <label class="label">اسم الشركة (اختياري)
+          <label class="label">اسم المزرعة / الشركة (اختياري)
             <input [(ngModel)]="draft.companyName" (ngModelChange)="changed()" maxlength="100" placeholder="مثال: الإيمان" class="field" />
           </label>
-          <label class="label">تاريخ دخول الكتاكيت
-            <input type="date" [(ngModel)]="draft.dateInput" (ngModelChange)="changed()" class="field" />
-          </label>
+          <p class="label">الحالة
+            <span class="field block bg-gray-50">{{ draft.endedAt ? 'منتهية' : 'جارية' }} · {{ draft.barns.length }} عنبر@if (draft.endedAt) { · أُغلقت {{ date(draft.endedAt) }} }</span>
+          </p>
         </div>
 
         @if (age(draft); as a) {
@@ -129,8 +133,12 @@
             عمر الدورة <strong class="text-2xl text-red-600">{{ a.days }}</strong> يوم
             @if (!draft.endedAt) { <span class="text-sm text-gray-500">— {{ a.hours }} ساعة : {{ a.minutes }} دقيقة : {{ a.seconds }} ثانية</span> }
           </p>
-        } @else {
-          <p class="mt-3 text-sm text-gray-400">سيب التاريخ فاضي لو الدورة بتبدأ دلوقتي، والعداد هيبدأ من أول حفظ.</p>
+        }
+        @if (estimate && !draft.endedAt) {
+          <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <p class="text-sm text-gray-700">دي دورة تقديرية. لتسجيل النافق والمباع ومبلغ البيع الفعليين حوّلها لدورة فعلية.</p>
+            <button type="button" (click)="convert()" class="btn-dark">حوّلها لدورة فعلية</button>
+          </div>
         }
       </section>
     </fieldset>
@@ -161,6 +169,15 @@
           <label class="label">رقم العنبر (اختياري)
             <input [(ngModel)]="barn.number" (ngModelChange)="changed()" maxlength="20" class="field" />
           </label>
+          <label class="label">تاريخ دخول الكتاكيت
+            <input type="date" [max]="today" [(ngModel)]="barn.entryDate" (ngModelChange)="changed()" class="field" />
+          </label>
+          <label class="label">سلالة الكتاكيت (اختياري)
+            <input [(ngModel)]="barn.strain" (ngModelChange)="changed()" maxlength="50" class="field" />
+          </label>
+          <label class="label">مصدر الكتاكيت (اختياري)
+            <input [(ngModel)]="barn.source" (ngModelChange)="changed()" maxlength="50" class="field" />
+          </label>
           @if (draft.barns.length > 1 && !draft.endedAt) {
             <button type="button" (click)="removeBarn()" class="btn-light text-red-600">حذف العنبر</button>
           }
@@ -168,13 +185,23 @@
         }
 
         <h2 class="section-title">الكتاكيت والبيع</h2>
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           @for (field of birdFields; track field[0]) {
             <label class="label">{{ field[1] }}
               <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[field[0]]" (ngModelChange)="changed()" class="field" />
             </label>
           }
         </div>
+        @if (!estimate) {
+          <p class="mt-3 text-sm text-gray-600">
+            الطيور المتبقية: <strong>{{ format(calculate(barn).remaining) }}</strong> ·
+            متوسط وزن الطائر: <strong>{{ calculate(barn).sold ? format(calculate(barn).weight / calculate(barn).sold) : '—' }} كجم</strong> ·
+            متوسط سعر الكيلو: <strong>{{ calculate(barn).weight ? format(calculate(barn).revenue / calculate(barn).weight) : '—' }} ج.م</strong>
+          </p>
+          @if (calculate(barn).remaining < 0) {
+            <p role="alert" class="mt-2 text-sm font-bold text-red-600">النافق + المباع أكبر من عدد الكتاكيت.</p>
+          }
+        }
       </section>
 
       <section class="card">
@@ -184,44 +211,71 @@
             <article class="rounded-xl border border-gray-200 p-4">
               <h3 class="mb-3 font-bold text-red-600">{{ feed.title }}</h3>
               <div class="grid grid-cols-2 gap-3">
-                <label class="label">كجم لكل كتكوت
+                <label class="label">المقرر: كجم لكل كتكوت
                   <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[feed.qty]" (ngModelChange)="changed()" class="field" />
                 </label>
-                <label class="label">سعر الكيلو (ج.م)
+                <label class="label">سعر شراء الكيلو (ج.م)
                   <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[feed.price]" (ngModelChange)="changed()" class="field" />
                 </label>
+                @if (!estimate) {
+                  <label class="label">المستهلك فعلياً (كجم)
+                    <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[feed.used]" (ngModelChange)="changed()" class="field" />
+                  </label>
+                  <label class="label">الهالك (كجم)
+                    <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[feed.waste]" (ngModelChange)="changed()" class="field" />
+                  </label>
+                }
               </div>
+              @if (!estimate) {
+                <p class="mt-2 text-sm text-gray-600">المقرر {{ format(barn.birdCount * barn[feed.qty]) }} كجم · المتبقي <strong>{{ format(barn.birdCount * barn[feed.qty] - barn[feed.used] - barn[feed.waste]) }}</strong> كجم</p>
+              }
             </article>
           }
         </div>
 
-        <div class="mt-4 grid items-end gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:grid-cols-3">
-          <label class="label">علف متبقي غير مستخدم (كجم)
-            <input type="number" min="0" step="any" inputmode="decimal" [max]="plannedFeedKg(barn)" [(ngModel)]="barn.unusedFeedKg" (ngModelChange)="changed()" class="field" />
-          </label>
-          <p class="text-sm text-gray-600">العلف المقرر: <strong>{{ format(plannedFeedKg(barn)) }} كجم</strong><br />المستهلك: <strong>{{ format(calculate(barn).usedFeedKg) }} كجم</strong></p>
-          <p class="text-sm text-gray-600">تكلفة العلف بعد الخصم: <strong>{{ format(calculate(barn).feedCost) }} ج.م</strong></p>
-          @if (barn.unusedFeedKg > plannedFeedKg(barn)) {
-            <p role="alert" class="text-sm font-bold text-red-600 sm:col-span-3">الكمية المتبقية أكبر من العلف المقرر.</p>
-          }
-        </div>
+        @if (estimate) {
+          <div class="mt-4 grid items-end gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:grid-cols-3">
+            <label class="label">علف متبقي غير مستخدم (كجم)
+              <input type="number" min="0" step="any" inputmode="decimal" [max]="plannedFeedKg(barn)" [(ngModel)]="barn.unusedFeedKg" (ngModelChange)="changed()" class="field" />
+            </label>
+            <p class="text-sm text-gray-600">العلف المقرر: <strong>{{ format(plannedFeedKg(barn)) }} كجم</strong><br />المستهلك: <strong>{{ format(calculate(barn).usedFeedKg) }} كجم</strong></p>
+            <p class="text-sm text-gray-600">تكلفة العلف بعد الخصم: <strong>{{ format(calculate(barn).feedCost) }} ج.م</strong></p>
+            @if (barn.unusedFeedKg > plannedFeedKg(barn)) {
+              <p role="alert" class="text-sm font-bold text-red-600 sm:col-span-3">الكمية المتبقية أكبر من العلف المقرر.</p>
+            }
+          </div>
+        }
       </section>
 
       <section class="card">
         <h2 class="section-title">المصروفات</h2>
         <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          @for (field of costFields; track field[0]) {
+          <label class="label">{{ estimate ? 'دواء لكل كتكوت (ج.م)' : 'الأدوية المستخدمة فعلياً (ج.م)' }}
+            <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[estimate ? 'medicineCostPerBird' : 'medicineCost']" (ngModelChange)="changed()" class="field" />
+          </label>
+          @for (field of mainCosts; track field[0]) {
             <label class="label">{{ field[1] }}
               <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[field[0]]" (ngModelChange)="changed()" class="field" />
             </label>
           }
         </div>
+        <details class="mt-4 rounded-xl border border-gray-200 p-4">
+          <summary class="cursor-pointer font-bold text-gray-700">بنود إضافية (إيجار، فرشة، تطهير، تحصينات، نقل، إهلاك...)</summary>
+          <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            @for (field of extraCosts; track field[0]) {
+              <label class="label">{{ field[1] }}
+                <input type="number" min="0" step="any" inputmode="decimal" [(ngModel)]="barn[field[0]]" (ngModelChange)="changed()" class="field" />
+              </label>
+            }
+          </div>
+          <p class="mt-2 text-xs text-gray-400">المصروف المشترك بين العنابر اكتب نصيب كل عنبر منه.</p>
+        </details>
       </section>
     </fieldset>
 
     <!-- ---------- results ---------- -->
     <section class="card">
-      <h2 class="section-title">نتيجة الدورة</h2>
+      <h2 class="section-title">{{ final ? 'نتيجة الدورة' : 'المصروفات لحد دلوقتي' }}</h2>
       <div class="overflow-x-auto">
         <table class="w-full text-right text-sm">
           <thead class="bg-gray-50 text-gray-500">
@@ -232,7 +286,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-100">
-            @for (row of resultRows; track row[0]) {
+            @for (row of rows; track row[0]) {
               <tr>
                 <td class="p-3 text-gray-600">{{ row[1] }}</td>
                 <td class="p-3 font-bold text-gray-900">{{ format(calculate(barn)[row[0]]) }}</td>
@@ -243,22 +297,90 @@
         </table>
       </div>
 
-      <div class="mt-4 rounded-xl border-2 p-4 text-center"
-        [class]="totals.netProfit >= 0 ? 'border-green-600 bg-green-50 text-green-700' : 'border-red-600 bg-red-50 text-red-700'">
-        <p class="text-sm font-bold">{{ totals.netProfit >= 0 ? 'صافي ربح الدورة المتوقع' : 'صافي خسارة الدورة المتوقعة' }}</p>
-        <p class="mt-1 text-3xl font-extrabold">{{ format(totals.netProfit) }} ج.م</p>
-      </div>
+      @if (final) {
+        <div class="mt-4 rounded-xl border-2 p-4 text-center"
+          [class]="totals.netProfit >= 0 ? 'border-green-600 bg-green-50 text-green-700' : 'border-red-600 bg-red-50 text-red-700'">
+          <p class="text-sm font-bold">{{ totals.netProfit >= 0 ? 'صافي ربح الدورة' : 'صافي خسارة الدورة' }}{{ estimate ? ' المتوقع' : '' }}</p>
+          <p class="mt-1 text-3xl font-extrabold">{{ format(totals.netProfit) }} ج.م</p>
+        </div>
+      } @else {
+        <div class="mt-4 rounded-xl border-2 border-gray-300 bg-gray-50 p-4 text-center text-gray-800">
+          <p class="text-sm font-bold">إجمالي المصروفات المسجلة</p>
+          <p class="mt-1 text-3xl font-extrabold">{{ format(totals.totalCosts) }} ج.م</p>
+          <p class="mt-1 text-sm text-gray-500">صافي الربح أو الخسارة بيظهر بعد إنهاء الدورة.</p>
+        </div>
+      }
     </section>
+
+    <section class="card">
+      <h2 class="section-title">مؤشرات الأداء</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-right text-sm">
+          <thead class="bg-gray-50 text-gray-500">
+            <tr>
+              <th class="p-3">المؤشر</th>
+              <th class="p-3">{{ quick ? 'القيمة' : barn.name }}</th>
+              @if (draft.barns.length > 1) { <th class="p-3">الدورة كلها</th> }
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            @for (row of indicatorRows; track row.label) {
+              <tr>
+                <td class="p-3 text-gray-600">{{ row.label }}</td>
+                <td class="p-3 font-bold text-gray-900">{{ format(row.barn) }}</td>
+                @if (draft.barns.length > 1) { <td class="p-3 font-bold text-gray-900">{{ format(row.total) }}</td> }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-gray-400">الشرطة (—) معناها إن المؤشر لسه ناقصه بيانات.</p>
+    </section>
+
+    @if (prices.length) {
+      <section class="card">
+        <h2 class="section-title">الربح لو سعر الكيلو اتغير</h2>
+        <table class="w-full text-right text-sm">
+          <thead class="bg-gray-50 text-gray-500"><tr><th class="p-3">سعر الكيلو (ج.م)</th><th class="p-3">صافي الربح (ج.م)</th></tr></thead>
+          <tbody class="divide-y divide-gray-100">
+            @for (row of prices; track row.price) {
+              <tr>
+                <td class="p-3 text-gray-600">{{ format(row.price) }}</td>
+                <td class="p-3 font-bold" [class]="row.profit >= 0 ? 'text-green-700' : 'text-red-700'">{{ format(row.profit) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
 
     @if (quick) {
       <div class="sticky bottom-3 z-40 ml-14 flex items-center justify-between gap-3 rounded-xl px-4 py-3 font-extrabold text-white shadow-lg"
         [class]="totals.netProfit >= 0 ? 'bg-green-700' : 'bg-red-700'" aria-live="polite">
-        <span class="text-sm">{{ totals.netProfit >= 0 ? 'صافي الربح' : 'صافي الخسارة' }}</span>
+        <span class="text-sm">{{ totals.netProfit >= 0 ? 'صافي الربح المتوقع' : 'صافي الخسارة المتوقعة' }}</span>
         <span class="text-xl">{{ format(totals.netProfit) }} ج.م</span>
       </div>
       <label class="label">اسم الحساب (هيظهر في الحفظ والـ PDF)
         <input [(ngModel)]="draft.name" (ngModelChange)="changed()" maxlength="100" class="field" />
       </label>
+    }
+
+    @if (closing && !draft.endedAt) {
+      <section class="card border-2 border-red-600">
+        <h2 class="section-title">إنهاء الدورة</h2>
+        <label class="label sm:max-w-xs">تاريخ الإغلاق
+          <input type="date" [max]="today" [(ngModel)]="closeDate" class="field" />
+        </label>
+        @if (!totals.revenue) {
+          <p class="mt-3 font-bold text-amber-700">مفيش مبلغ بيع مسجل، النتيجة هتبقى خسارة بقيمة التكاليف.</p>
+        }
+        <p class="mt-3 text-gray-700">النتيجة النهائية: <strong [class]="totals.netProfit >= 0 ? 'text-green-700' : 'text-red-700'">{{ format(totals.netProfit) }} ج.م</strong></p>
+        <p class="mt-1 text-sm text-gray-500">بعد الإنهاء مش هتقدر تعدل الدورة.</p>
+        <div class="mt-4 flex gap-3">
+          <button type="button" (click)="endCycle()" [disabled]="busy" class="btn-primary">تأكيد الإنهاء</button>
+          <button type="button" (click)="closing = false" class="btn-light">رجوع</button>
+        </div>
+      </section>
     }
 
     <!-- ---------- actions ---------- -->
@@ -269,7 +391,7 @@
       <button type="button" (click)="downloadPdf()" [disabled]="exporting" class="btn-dark flex-1">{{ exporting ? 'جاري تجهيز الملف...' : 'تحميل PDF' }}</button>
       @if (quick) { <button type="button" (click)="startQuick()" class="btn-light">مسح البيانات</button> }
       @if (draft.id !== null) {
-        @if (!draft.endedAt) { <button type="button" (click)="endCycle()" [disabled]="busy" class="btn-light">إنهاء الدورة</button> }
+        @if (!draft.endedAt) { <button type="button" (click)="askEnd()" [disabled]="busy" class="btn-light">إنهاء الدورة</button> }
         <button type="button" (click)="remove(draft)" [disabled]="busy" class="btn-light text-red-600">حذف الدورة</button>
       }
     </div>

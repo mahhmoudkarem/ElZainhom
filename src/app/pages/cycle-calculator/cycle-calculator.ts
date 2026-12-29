@@ -3,18 +3,21 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { switchMap, throwError, catchError } from 'rxjs';
-import { Barn, Totals, calculate, format, newBarn, plannedFeedKg, sum } from '../../Core/Services/Cycle/cycle-math';
+import {
+  Barn, COSTS, FEEDS, TEXT_KEYS, ageDays, calculate, fillBarn, format, indicators, isFinal, newBarn,
+  plannedFeedKg, resultRows, sensitivity, sum, toActual,
+} from '../../Core/Services/Cycle/cycle-math';
 import { downloadCyclePdf } from '../../Core/Services/Cycle/cycle-pdf';
 import { Cycle, CycleInput, CycleService } from '../../Core/Services/Cycle/cycle-service';
 import { UserService } from '../../Core/Services/User/user';
 
-type Draft = CycleInput & { id: number | null; endedAt: string | null; dateInput: string };
-type NumberKey = Exclude<keyof Barn, 'name' | 'number'>;
+type Draft = CycleInput & { id: number | null; endedAt: string | null };
+type NumberKey = Exclude<keyof Barn, 'name' | 'number' | 'actual' | 'entryDate' | 'strain' | 'source'>;
 
 const OLD_DATA_KEY = 'elzainhom-cycle-calculator-data';
 const OLD_START_KEY = 'elzainhom-cycle-start-time';
 
-const localDate = (value: string | null) => {
+const localDate = (value: string | Date | null) => {
   if (!value) return '';
   const d = new Date(value);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -36,38 +39,27 @@ export class CycleCalculator implements OnInit, OnDestroy {
   readonly calculate = calculate;
   readonly plannedFeedKg = plannedFeedKg;
 
-  readonly birdFields: [NumberKey, string][] = [
+  readonly feeds = FEEDS;
+  private readonly estimateBirdFields: [NumberKey, string][] = [
     ['birdCount', 'عدد الكتاكيت'],
     ['chickPrice', 'سعر الكتكوت (ج.م)'],
     ['mortalityRate', 'نسبة النافق (%)'],
     ['averageWeight', 'متوسط وزن الطائر (كجم)'],
     ['salePrice', 'سعر بيع الكيلو (ج.م)'],
   ];
-  readonly feeds: { title: string; qty: NumberKey; price: NumberKey }[] = [
-    { title: 'علف بادي', qty: 'starterFeedPerBird', price: 'starterFeedPrice' },
-    { title: 'علف نامي', qty: 'growerFeedPerBird', price: 'growerFeedPrice' },
-    { title: 'علف ناهي', qty: 'finisherFeedPerBird', price: 'finisherFeedPrice' },
+  private readonly actualBirdFields: [NumberKey, string][] = [
+    ['birdCount', 'عدد الكتاكيت'],
+    ['chickPrice', 'سعر الكتكوت (ج.م)'],
+    ['initialWeightG', 'وزن الكتكوت عند الدخول (جم، اختياري)'],
+    ['deadCount', 'عدد النافق الفعلي'],
+    ['soldCount', 'عدد الطيور المباعة'],
+    ['soldWeight', 'إجمالي وزن المباع (كجم)'],
+    ['saleAmount', 'إجمالي مبلغ البيع بعد الخصم (ج.م)'],
   ];
-  readonly resultRows: [keyof Totals, string][] = [
-    ['surviving', 'عدد الطيور المتوقع بيعها'],
-    ['dead', 'عدد النافق'],
-    ['weight', 'إجمالي الوزن (كجم)'],
-    ['usedFeedKg', 'العلف المستهلك (كجم)'],
-    ['unusedFeedKg', 'العلف غير المستخدم (كجم)'],
-    ['feedCost', 'تكلفة العلف (ج.م)'],
-    ['chicksCost', 'تكلفة الكتاكيت (ج.م)'],
-    ['medicineCost', 'تكلفة الأدوية (ج.م)'],
-    ['totalCosts', 'إجمالي التكاليف (ج.م)'],
-    ['revenue', 'إجمالي المبيعات (ج.م)'],
-    ['costPerKg', 'تكلفة الكيلو / سعر التعادل (ج.م)'],
-    ['netProfit', 'صافي الربح (ج.م)'],
-  ];
-  readonly costFields: [NumberKey, string][] = [
-    ['medicineCostPerBird', 'دواء لكل كتكوت (ج.م)'],
-    ['laborCost', 'العمالة (ج.م)'],
-    ['heatingCost', 'التدفئة والكهرباء (ج.م)'],
-    ['otherCosts', 'مصاريف أخرى (ج.م)'],
-  ];
+  readonly mainCosts: [NumberKey, string][] = COSTS.filter(([key]) => ['laborCost', 'heatingCost', 'otherCosts'].includes(key))
+    .map(([key, label]): [NumberKey, string] => [key, `${label} (ج.م)`]);
+  readonly extraCosts: [NumberKey, string][] = COSTS.filter(([key]) => !['laborCost', 'heatingCost', 'otherCosts'].includes(key))
+    .map(([key, label]): [NumberKey, string] => [key, `${label} (ج.م)`]);
 
   ready = false;
   signedIn = false;
@@ -90,6 +82,8 @@ export class CycleCalculator implements OnInit, OnDestroy {
   error = '';
   message = '';
   now = Date.now();
+  closing = false;
+  closeDate = '';
 
   ngOnInit(): void {
     if (!this.isBrowser) return;
@@ -176,7 +170,6 @@ export class CycleCalculator implements OnInit, OnDestroy {
       companyName: null,
       startedAt: null,
       endedAt: null,
-      dateInput: '',
       barns: [newBarn(1)],
     };
     this.quick = true;
@@ -209,16 +202,14 @@ export class CycleCalculator implements OnInit, OnDestroy {
   }
 
   create(): void {
-    const barn = newBarn(1);
-    let startedAt: string | null = null;
+    let barn = { ...newBarn(1, true), entryDate: this.today };
 
-    // Carry over what the old single calculator had saved on this device.
+    // Carry over what the old single calculator had saved on this device (it was an estimate).
     if (!this.cycles.length) {
       try {
         const old = JSON.parse(localStorage.getItem(OLD_DATA_KEY) || 'null');
-        if (old) Object.assign(barn, old);
         const start = Number(localStorage.getItem(OLD_START_KEY));
-        if (start > 0) startedAt = new Date(start).toISOString();
+        if (old) barn = { ...newBarn(1), ...old, entryDate: start > 0 ? localDate(new Date(start)) : this.today };
       } catch {
         // Unreadable old data: keep the defaults.
       }
@@ -227,14 +218,14 @@ export class CycleCalculator implements OnInit, OnDestroy {
     this.draft = {
       id: null,
       name: `دورة ${this.cycles.length + 1}`,
-      number: String(this.cycles.length + 1),
+      number: null, // the server numbers it
       companyName: this.cycles[0]?.companyName ?? '',
-      startedAt,
+      startedAt: null,
       endedAt: null,
-      dateInput: localDate(startedAt),
       barns: [barn],
     };
     this.quick = false;
+    this.closing = false;
     this.barnIndex = 0;
     this.dirty = true;
     this.error = this.message = '';
@@ -242,7 +233,12 @@ export class CycleCalculator implements OnInit, OnDestroy {
 
   open(cycle: Cycle): void {
     this.quick = false;
-    this.draft = { ...structuredClone(cycle), dateInput: localDate(cycle.startedAt) };
+    this.closing = false;
+    const copy = structuredClone(cycle);
+    this.draft = {
+      ...copy,
+      barns: copy.barns.map((barn) => fillBarn({ ...barn, entryDate: barn.entryDate ?? localDate(copy.startedAt) })),
+    };
     this.barnIndex = 0;
     this.dirty = false;
     this.error = this.message = '';
@@ -255,6 +251,13 @@ export class CycleCalculator implements OnInit, OnDestroy {
     this.error = this.message = '';
   }
 
+  // Turns a saved estimate into a real cycle that records actual figures.
+  convert(): void {
+    if (!confirm('تحويلها لدورة فعلية؟ هتسجل النافق والمباع والوزن ومبلغ البيع الفعليين.')) return;
+    this.draft!.barns = this.draft!.barns.map((barn) => ({ ...toActual(barn), entryDate: barn.entryDate ?? this.today }));
+    this.changed();
+  }
+
   changed(): void {
     this.dirty = true;
     this.message = '';
@@ -265,7 +268,13 @@ export class CycleCalculator implements OnInit, OnDestroy {
     if (barns.length >= 30) return this.fail('الحد الأقصى 30 عنبر في الدورة');
 
     const number = barns.length + 1;
-    barns.push(copy ? { ...this.barn, name: `عنبر ${number}`, number: null, unusedFeedKg: 0 } : newBarn(number));
+    const fresh = { ...newBarn(number, !this.estimate), entryDate: this.barn.entryDate };
+    // A copy takes the plan, prices and expenses, never the recorded results.
+    barns.push(copy ? {
+      ...this.barn, name: fresh.name, number: null, unusedFeedKg: 0, deadCount: 0, soldCount: 0, soldWeight: 0,
+      saleAmount: 0, medicineCost: 0, starterUsedKg: 0, growerUsedKg: 0, finisherUsedKg: 0,
+      starterWasteKg: 0, growerWasteKg: 0, finisherWasteKg: 0,
+    } : fresh);
     this.barnIndex = barns.length - 1;
     this.changed();
   }
@@ -312,11 +321,22 @@ export class CycleCalculator implements OnInit, OnDestroy {
     });
   }
 
+  askEnd(): void {
+    this.closeDate = this.today;
+    this.closing = true;
+  }
+
   endCycle(): void {
-    if (!confirm('إنهاء الدورة؟ مش هتقدر تعدلها بعد كده.')) return;
+    const draft = this.draft!;
+    if (!this.closeDate || this.closeDate > this.today) return this.fail('تاريخ الإغلاق مينفعش يكون فاضي أو في المستقبل');
+    if (draft.barns.some((b) => b.entryDate && b.entryDate > this.closeDate)) {
+      return this.fail('تاريخ الإغلاق قبل تاريخ دخول الكتاكيت');
+    }
+
+    const endedAt = this.closeDate === this.today ? new Date().toISOString() : new Date(`${this.closeDate}T12:00`).toISOString();
     const run = () => {
       this.start();
-      this.cycleService.end(this.draft!.id!).subscribe({
+      this.cycleService.end(this.draft!.id!, endedAt).subscribe({
         next: (ended) => {
           this.cycles = this.cycles.map((c) => (c.id === ended.id ? ended : c));
           this.open(ended);
@@ -375,19 +395,59 @@ export class CycleCalculator implements OnInit, OnDestroy {
     return sum(this.draft!.barns);
   }
 
-  cycleTotals(cycle: Cycle) {
-    return sum(cycle.barns);
+  get estimate(): boolean {
+    return !this.draft!.barns[0].actual;
   }
 
-  age(cycle: { startedAt: string | null; endedAt: string | null }) {
-    if (!cycle.startedAt) return null;
-    const end = cycle.endedAt ? new Date(cycle.endedAt).getTime() : this.now;
-    const seconds = Math.max(0, Math.floor((end - new Date(cycle.startedAt).getTime()) / 1000));
+  get final(): boolean {
+    return isFinal(this.draft!.barns, this.draft!.endedAt);
+  }
+
+  get today(): string {
+    return localDate(new Date(this.now));
+  }
+
+  get birdFields() {
+    return this.estimate ? this.estimateBirdFields : this.actualBirdFields;
+  }
+
+  get rows() {
+    return resultRows(this.draft!.barns, this.final);
+  }
+
+  get indicatorRows() {
+    const end = this.draft!.endedAt ? localDate(this.draft!.endedAt) : this.today;
+    const one = indicators([this.barn], this.final, end);
+    const all = this.draft!.barns.length > 1 ? indicators(this.draft!.barns, this.final, end) : null;
+    return one.map((row, i) => ({ label: row.label, barn: row.value, total: all?.[i].value ?? null }));
+  }
+
+  get prices() {
+    return this.final ? sensitivity(this.totals) : [];
+  }
+
+  cycleTotals(cycle: Cycle) {
+    return sum(cycle.barns.map(fillBarn));
+  }
+
+  cycleFinal(cycle: Cycle) {
+    return isFinal(cycle.barns, cycle.endedAt);
+  }
+
+  // Age in days (arrival day = 0), frozen at closing. Barns that arrived on different days give a range.
+  age(cycle: { startedAt: string | null; endedAt: string | null; barns: Barn[] }) {
+    const end = cycle.endedAt ? localDate(cycle.endedAt) : this.today;
+    const dates = cycle.barns.map((b) => b.entryDate || localDate(cycle.startedAt)).filter((d) => !!d && d <= end);
+    if (!dates.length) return null;
+
+    const ages = dates.map((d) => ageDays(d, end));
+    const min = Math.min(...ages), max = Math.max(...ages);
+    const clock = new Date(this.now);
     return {
-      days: Math.floor(seconds / 86400) + 1,
-      hours: Math.floor((seconds % 86400) / 3600),
-      minutes: Math.floor((seconds % 3600) / 60),
-      seconds: seconds % 60,
+      days: min === max ? `${max}` : `من ${min} إلى ${max}`,
+      hours: clock.getHours(),
+      minutes: clock.getMinutes(),
+      seconds: clock.getSeconds(),
     };
   }
 
@@ -400,11 +460,20 @@ export class CycleCalculator implements OnInit, OnDestroy {
 
     for (const barn of draft.barns) {
       if (!barn.name.trim()) return 'اكتب اسم لكل عنبر';
-      const values = Object.entries(barn).filter(([key]) => key !== 'name' && key !== 'number');
+      const values = Object.entries(barn).filter(([key]) => !TEXT_KEYS.includes(key as keyof Barn));
       if (values.some(([, value]) => value !== null && Number(value) < 0)) return `${barn.name}: مينفعش قيمة بالسالب`;
-      if (barn.mortalityRate > 100) return `${barn.name}: نسبة النافق أكبر من 100`;
-      if (barn.unusedFeedKg > plannedFeedKg(barn) + 0.001) {
-        return `${barn.name}: العلف غير المستخدم أكبر من كمية العلف (${format(plannedFeedKg(barn))} كجم)`;
+      if (barn.entryDate && barn.entryDate > this.today) return `${barn.name}: تاريخ دخول الكتاكيت في المستقبل`;
+
+      if (barn.actual) {
+        if (!barn.entryDate) return `${barn.name}: اكتب تاريخ دخول الكتاكيت`;
+        if (Number(barn.deadCount) + Number(barn.soldCount) > Number(barn.birdCount)) {
+          return `${barn.name}: النافق + المباع أكبر من عدد الكتاكيت`;
+        }
+      } else {
+        if (barn.mortalityRate > 100) return `${barn.name}: نسبة النافق أكبر من 100`;
+        if (barn.unusedFeedKg > plannedFeedKg(barn) + 0.001) {
+          return `${barn.name}: العلف غير المستخدم أكبر من كمية العلف (${format(plannedFeedKg(barn))} كجم)`;
+        }
       }
     }
 
@@ -412,21 +481,26 @@ export class CycleCalculator implements OnInit, OnDestroy {
   }
 
   private toInput(draft: Draft): CycleInput {
-    // Keep the exact start time unless the date was actually changed.
-    const startedAt = draft.dateInput === localDate(draft.startedAt)
-      ? draft.startedAt
-      : draft.dateInput ? new Date(`${draft.dateInput}T00:00`).toISOString() : null;
+    // The cycle starts with its first barn; keep the exact stored time unless that day changed.
+    const first = draft.barns.map((b) => b.entryDate).filter((d): d is string => !!d).sort()[0];
+    const startedAt = !first || first === localDate(draft.startedAt) ? draft.startedAt : new Date(`${first}T00:00`).toISOString();
 
     return {
       name: draft.name.trim(),
       number: draft.number?.trim() || null,
       companyName: draft.companyName?.trim() || null,
       startedAt,
-      // An emptied number input gives null, which the API does not accept.
+      // An emptied number or date input gives null or '', which the API does not accept.
       barns: draft.barns.map((barn) => {
-        const copy = { ...barn, number: barn.number?.trim() || null };
+        const copy = {
+          ...barn,
+          number: barn.number?.trim() || null,
+          strain: barn.strain?.trim() || null,
+          source: barn.source?.trim() || null,
+          entryDate: barn.entryDate || null,
+        };
         for (const key of Object.keys(copy) as (keyof Barn)[]) {
-          if (key !== 'name' && key !== 'number') copy[key] = Number(copy[key]) || 0;
+          if (!TEXT_KEYS.includes(key)) (copy as Record<string, unknown>)[key] = Number(copy[key]) || 0;
         }
         return copy;
       }),

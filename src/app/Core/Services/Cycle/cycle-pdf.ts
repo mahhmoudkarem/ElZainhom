@@ -1,4 +1,6 @@
-import { Barn, Totals, calculate, format, sum } from './cycle-math';
+import {
+  Barn, FEEDS, Totals, ageDays, calculate, fillBarn, format, indicators, isFinal, resultRows, sensitivity, sum,
+} from './cycle-math';
 import { Cycle } from './cycle-service';
 
 export interface PdfOwner {
@@ -13,6 +15,8 @@ const esc = (text: unknown) =>
 
 const day = (value: string | null) =>
   value ? new Date(value).toLocaleDateString('en-GB') : '—';
+
+const localDay = (value: string) => new Date(value).toLocaleDateString('en-CA'); // yyyy-mm-dd
 
 const table = (rows: [string, string][], columns = 2) => {
   let html = '<table style="width:100%;border-collapse:collapse;font-size:13px">';
@@ -31,74 +35,112 @@ const table = (rows: [string, string][], columns = 2) => {
 const heading = (text: string) =>
   `<div style="background:${RED};color:#ffffff;font-weight:800;font-size:15px;padding:7px 12px;border-radius:6px;margin-bottom:6px">${text}</div>`;
 
-const results = (t: Totals): [string, string][] => [
-  ['عدد الكتاكيت', format(t.birds)],
-  ['عدد الطيور المباعة', format(t.surviving)],
-  ['عدد النافق', format(t.dead)],
-  ['إجمالي الوزن (كجم)', format(t.weight)],
-  ['العلف المقرر (كجم)', format(t.plannedFeedKg)],
-  ['العلف غير المستخدم (كجم)', format(t.unusedFeedKg)],
-  ['العلف المستهلك (كجم)', format(t.usedFeedKg)],
-  ['تكلفة العلف (ج.م)', format(t.feedCost)],
-  ['تكلفة الكتاكيت (ج.م)', format(t.chicksCost)],
-  ['تكلفة الأدوية (ج.م)', format(t.medicineCost)],
-  ['العمالة (ج.م)', format(t.laborCost)],
-  ['التدفئة والكهرباء (ج.م)', format(t.heatingCost)],
-  ['مصاريف أخرى (ج.م)', format(t.otherCosts)],
-  ['إجمالي التكاليف (ج.م)', format(t.totalCosts)],
-  ['إجمالي المبيعات (ج.م)', format(t.revenue)],
-  ['تكلفة الكيلو / سعر التعادل (ج.م)', format(t.costPerKg)],
-];
-
-const profit = (t: Totals) => {
-  const ok = t.netProfit >= 0;
-  return `<div style="margin-top:6px;border:2px solid ${ok ? '#15803d' : RED};background:${ok ? '#f0fdf4' : '#fef2f2'};`
-    + `border-radius:6px;padding:8px 12px;font-size:17px;font-weight:800;color:${ok ? '#15803d' : RED}">`
-    + `${ok ? 'صافي الربح' : 'صافي الخسارة'}: ${format(Math.abs(t.netProfit))} ج.م</div>`;
+const grid = (head: string[], rows: string[][]) => {
+  const cell = (tag: string, text: string, style: string) => `<${tag} style="border:1px solid #e5e7eb;padding:5px 10px;text-align:right;${style}">${text}</${tag}>`;
+  return '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr>'
+    + head.map((h) => cell('th', h, 'background:#f3f4f6;color:#374151')).join('') + '</tr>'
+    + rows.map((row) => '<tr>' + row.map((v, i) => cell('td', v, i ? 'font-weight:700;color:#111827' : 'color:#4b5563')).join('') + '</tr>').join('')
+    + '</table>';
 };
 
-const barnBlock = (barn: Barn) =>
+const profit = (t: Totals, final: boolean, estimate: boolean) => {
+  const ok = t.netProfit >= 0;
+  const color = !final ? '#374151' : ok ? '#15803d' : RED;
+  const text = !final
+    ? `المصروفات المسجلة حتى الآن: ${format(t.totalCosts)} ج.م (النتيجة تظهر بعد إغلاق الدورة)`
+    : `${ok ? 'صافي الربح' : 'صافي الخسارة'}${estimate ? ' المتوقع' : ''}: ${format(Math.abs(t.netProfit))} ج.م`;
+  return `<div style="margin-top:6px;border:2px solid ${color};background:${!final ? '#f9fafb' : ok ? '#f0fdf4' : '#fef2f2'};`
+    + `border-radius:6px;padding:8px 12px;font-size:17px;font-weight:800;color:${color}">${text}</div>`;
+};
+
+const barnInputs = (barn: Barn) =>
   heading(`${esc(barn.name)}${barn.number ? ` — عنبر رقم ${esc(barn.number)}` : ''}`)
   + table([
+    ['تاريخ دخول الكتاكيت', day(barn.entryDate)],
+    ['السلالة', esc(barn.strain) || '—'],
+    ['مصدر الكتاكيت', esc(barn.source) || '—'],
     ['عدد الكتاكيت', format(barn.birdCount)],
     ['سعر الكتكوت (ج.م)', format(barn.chickPrice)],
-    ['نسبة النافق', `${format(barn.mortalityRate)}%`],
-    ['متوسط وزن الطائر (كجم)', format(barn.averageWeight)],
-    ['سعر بيع الكيلو (ج.م)', format(barn.salePrice)],
-    ['دواء لكل كتكوت (ج.م)', format(barn.medicineCostPerBird)],
-    ['بادي: كجم/طائر × سعر', `${format(barn.starterFeedPerBird)} × ${format(barn.starterFeedPrice)}`],
-    ['نامي: كجم/طائر × سعر', `${format(barn.growerFeedPerBird)} × ${format(barn.growerFeedPrice)}`],
-    ['ناهي: كجم/طائر × سعر', `${format(barn.finisherFeedPerBird)} × ${format(barn.finisherFeedPrice)}`],
+    ...(barn.actual ? [
+      ['عدد النافق', format(barn.deadCount)],
+      ['الطيور المباعة', format(barn.soldCount)],
+      ['وزن المباع (كجم)', format(barn.soldWeight)],
+      ['مبلغ البيع (ج.م)', format(barn.saleAmount)],
+    ] : [
+      ['نسبة النافق', `${format(barn.mortalityRate)}%`],
+      ['متوسط وزن الطائر (كجم)', format(barn.averageWeight)],
+      ['سعر بيع الكيلو (ج.م)', format(barn.salePrice)],
+      ['دواء لكل كتكوت (ج.م)', format(barn.medicineCostPerBird)],
+    ]) as [string, string][],
   ])
   + '<div style="height:6px"></div>'
-  + table(results(calculate(barn)))
-  + profit(calculate(barn));
+  + grid(
+    ['العلف', 'المقرر (كجم)', 'سعر الكيلو', ...(barn.actual ? ['المستهلك (كجم)', 'الهالك (كجم)', 'المتبقي (كجم)'] : [])],
+    FEEDS.map((f) => {
+      const planned = Math.floor(barn.birdCount) * barn[f.qty];
+      return [f.title, format(planned), format(barn[f.price]),
+        ...(barn.actual ? [format(barn[f.used]), format(barn[f.waste]), format(planned - barn[f.used] - barn[f.waste])] : [])];
+    }),
+  );
 
 // The document as blocks; a block is never split across two pages.
 export function pdfBlocks(cycle: Cycle, owner: PdfOwner): string[] {
+  const barns = cycle.barns.map((b) => fillBarn({ ...b, entryDate: b.entryDate ?? localDay(cycle.startedAt) }));
+  const final = isFinal(barns, cycle.endedAt);
+  const estimate = !barns[0].actual;
+  const end = localDay(cycle.endedAt ?? new Date().toISOString());
+  const ages = barns.map((b) => ageDays(b.entryDate!, end));
+  const [min, max] = [Math.min(...ages), Math.max(...ages)];
+
   const header =
     `<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid ${RED};padding-bottom:10px;margin-bottom:12px">`
     + '<img src="/images/elzainhom-logo-transparent.png" style="height:70px">'
     + `<div style="flex:1"><div style="font-size:22px;font-weight:800;color:${RED}">الزينهم للدواجن</div>`
-    + '<div style="font-size:14px;color:#4b5563">تقرير دورة تربية الدواجن</div></div>'
+    + `<div style="font-size:14px;color:#4b5563">تقرير دورة تربية الدواجن${estimate ? ' (تقديري)' : ''}</div></div>`
     + `<div style="font-size:11px;color:#6b7280">تاريخ الطباعة: ${new Date().toLocaleDateString('en-GB')}</div></div>`
     + table([
       ['الاسم', esc(owner.name)],
       ['الموبايل', esc(owner.phone)],
-      ['اسم الشركة', esc(cycle.companyName) || '—'],
+      ['المزرعة / الشركة', esc(cycle.companyName) || '—'],
       ['اسم الدورة', esc(cycle.name)],
       ['رقم الدورة', esc(cycle.number) || '—'],
-      ['عدد العنابر', String(cycle.barns.length)],
+      ['عدد العنابر', String(barns.length)],
       ['تاريخ البداية', day(cycle.startedAt)],
-      ['تاريخ النهاية', cycle.endedAt ? day(cycle.endedAt) : 'دورة جارية'],
+      ['تاريخ الإغلاق', day(cycle.endedAt)],
+      ['عمر الدورة (يوم)', min === max ? String(max) : `من ${min} إلى ${max}`],
+      ['الحالة', cycle.endedAt ? 'منتهية' : 'جارية'],
     ]);
 
-  const total = sum(cycle.barns);
-  const summary = cycle.barns.length > 1
-    ? [heading('إجمالي الدورة (كل العنابر)') + table(results(total)) + profit(total)]
-    : [];
+  // Four barns per table keeps the columns readable on A4.
+  const blocks = [header, ...barns.map(barnInputs)];
+  const groups: Barn[][] = [];
+  for (let i = 0; i < barns.length; i += 4) groups.push(barns.slice(i, i + 4));
 
-  return [header, ...cycle.barns.map(barnBlock), ...summary];
+  const rows = resultRows(barns, final);
+  const total = sum(barns);
+  const all = indicators(barns, final, end);
+
+  groups.forEach((group, g) => {
+    const last = g === groups.length - 1 && barns.length > 1;
+    const head = [...group.map((b) => esc(b.name)), ...(last ? ['الإجمالي'] : [])];
+    const totals = [...group.map(calculate), ...(last ? [total] : [])];
+    const ratios = [...group.map((b) => indicators([b], final, end)), ...(last ? [all] : [])];
+
+    blocks.push(heading(final ? 'نتيجة الدورة' : 'المصروفات المسجلة')
+      + grid(['البند', ...head], rows.map(([key, label]) => [label, ...totals.map((t) => format(t[key]))])));
+    blocks.push(heading('مؤشرات الأداء')
+      + grid(['المؤشر', ...head], all.map((row, i) => [row.label, ...ratios.map((r) => format(r[i].value))])));
+  });
+
+  blocks.push(profit(total, final, estimate));
+
+  const prices = final ? sensitivity(total) : [];
+  if (prices.length) {
+    blocks.push(heading('الربح لو سعر الكيلو اتغير')
+      + grid(['سعر الكيلو (ج.م)', 'صافي الربح (ج.م)'], prices.map((p) => [format(p.price), format(p.profit)])));
+  }
+
+  return blocks;
 }
 
 export async function downloadCyclePdf(cycle: Cycle, owner: PdfOwner): Promise<void> {
