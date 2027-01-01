@@ -141,16 +141,16 @@
             }
 
             <span
-              class="absolute right-4 top-4 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-bold text-white shadow-md"
+              class="absolute right-4 top-4 rounded-full bg-[#0D0D0B] px-4 py-2 text-xs font-bold text-white shadow-md"
             >
               <i class="fa-solid fa-check-circle ml-1"></i>
               منتج أعلاف
             </span>
 
             @if (product.offer) {
-              <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-amber-950 shadow-lg ring-2 ring-white">
-                <i class="fa-solid fa-tag"></i>
-                عرض خاص
+              <span class="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-[#F20D18] px-4 py-2 text-xs font-black text-white shadow-lg ring-2 ring-white">
+                <i class="fa-solid fa-fire"></i>
+                HOT خصم حصري
               </span>
             }
           </div>
@@ -177,6 +177,15 @@
                 </div>
                 <p>{{ product.offerNote }}</p>
               </div>
+            }
+
+            @if (product.price) {
+              <p class="mb-4 text-2xl font-black text-[#F20D18]">
+                {{ product.price | number:'1.0-2' }} <span class="text-sm font-bold text-gray-600">جنيه / طن</span>
+                @if (product.oldPrice && product.oldPrice > product.price) {
+                  <del class="mr-2 text-base font-bold text-gray-400"><span class="sr-only">السعر قبل الخصم </span>{{ product.oldPrice | number:'1.0-2' }} جنيه</del>
+                }
+              </p>
             }
 
             @if (product.nameEn) {
@@ -262,7 +271,7 @@
 @if (selectedProduct) {
   <app-product-details kind="feed" icon="fa-wheat-awn" [productId]="selectedProduct.id" [name]="selectedProduct.nameAr"
     [imageUrl]="selectedProduct.imageUrl" [offer]="selectedProduct.offer" [offerNote]="selectedProduct.offerNote"
-    [whatsappLink]="getWhatsAppLink()" (closed)="closeProductDetails()"
+    [whatsappLink]="getWhatsAppLink()" [price]="selectedProduct.price ?? null" [oldPrice]="selectedProduct.oldPrice" priceLabel="سعر الطن" (closed)="closeProductDetails()"
     [subtitle]="selectedProduct.companyNameAr" [rows]="[
       { label: 'القسم', value: selectedProduct.feedTypeNameAr },
       { label: 'كود المنتج', value: selectedProduct.code },

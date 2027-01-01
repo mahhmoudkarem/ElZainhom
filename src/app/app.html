@@ -12,7 +12,7 @@
 
 @if (!isWelcomePage) {
 
-  <app-footer class="fixed-bottom"></app-footer>
+  <app-footer class="fixed-bottom" [class.pb-16]="cart.items().length"></app-footer>
 
 }
 
@@ -25,16 +25,12 @@
   <i class="fa-solid text-lg" [class.fa-volume-high]="!audioAssistant.muted()" [class.fa-volume-xmark]="audioAssistant.muted()"></i>
 </button>
 
-<!-- Above product popups (z-100) so adding from a popup is confirmed too. -->
-<div aria-live="polite" class="pointer-events-none fixed inset-x-0 top-20 z-110 flex justify-center px-4" dir="rtl">
-  @if (cart.justAdded(); as added) {
-    <div class="pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-2xl border-t-4 border-[#1f9d55] bg-white p-3 shadow-2xl">
-      <i class="fa-solid fa-circle-check text-2xl text-[#1f9d55]" aria-hidden="true"></i>
-      <div class="min-w-0 flex-1">
-        <p class="text-sm font-black text-[#0D0D0B]">اتضاف للسلة</p>
-        <p class="truncate text-xs text-gray-500">{{ added.name }}</p>
-      </div>
-      <a routerLink="/cart" (click)="cart.justAdded.set(null)" class="rounded-xl bg-[#F20D18] px-3 py-2 text-xs font-bold text-white">عرض السلة</a>
-    </div>
-  }
-</div>
+<app-quantity-dialog />
+
+<!-- Send the whole order before leaving a section. Keeps clear of the audio button on the left. -->
+@if (!isWelcomePage && !isCartPage && cart.items().length) {
+  <a [href]="cart.whatsappLink()" target="_blank" rel="noopener noreferrer" dir="rtl"
+    class="fixed right-4 bottom-4 z-90 flex h-12 items-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-black text-white shadow-xl ring-2 ring-white">
+    <i class="fa-brands fa-whatsapp text-2xl" aria-hidden="true"></i> ابعت الطلب ({{ cart.items().length }} صنف)
+  </a>
+}

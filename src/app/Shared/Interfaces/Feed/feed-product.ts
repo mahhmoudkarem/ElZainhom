@@ -13,6 +13,8 @@ export interface FeedProduct {
   unit: string;
   quantityKg: number;
   concentration: number | null;
+  price?: number | null;
+  oldPrice?: number | null;
   offer: boolean;
   offerNote: string | null;
 }

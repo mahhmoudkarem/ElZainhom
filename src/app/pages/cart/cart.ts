@@ -1,7 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { environment } from '../../../environments/environment';
-import { CartItem, orderMessage } from '../../Core/Services/Cart/cart-math';
+import { CartItem } from '../../Core/Services/Cart/cart-math';
 import { CartService } from '../../Core/Services/Cart/cart-service';
 
 @Component({
@@ -19,8 +18,4 @@ export class Cart {
     const item = this.pending();
     item ? this.cart.remove(item.key) : this.cart.clear();
   }
-
-  readonly whatsappLink = computed(
-    () => `https://wa.me/${environment.whatsapp}?text=${encodeURIComponent(orderMessage(this.cart.items()))}`
-  );
 }

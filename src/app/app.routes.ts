@@ -14,7 +14,7 @@ export const routes: Routes = [
   // PUBLIC ROUTE
   {
     path: 'welcome',
-    title: 'أهلًا بك', data: { description: 'سجل بياناتك وتابع أسعار الدواجن والأعلاف والأدوية من شركة الزينهم للتجارة والتوزيع والإنتاج الداجني.' },
+    title: 'أسعار الفراخ والكتاكيت والأعلاف وأدوية الدواجن', data: { description: 'شركة الزينهم للدواجن: أسعار الفراخ والكتاكيت اليوم، أعلاف دواجن بسعر الطن، أدوية بيطرية ولقاحات وخامات أعلاف، وحساب دورة التسمين.' },
     loadComponent: () => import('./pages/welcome/welcome').then(m => m.Welcome)
   },
 
@@ -41,7 +41,7 @@ export const routes: Routes = [
   // MEDICINE ROUTES
   {
     path: 'medicines',
-    title: 'أدوية بيطرية للدواجن', data: { description: 'أقسام الأدوية البيطرية واللقاحات للدواجن.' },
+    title: 'أدوية ولقاحات الدواجن', data: { description: 'أدوية دواجن ولقاحات وتحصينات بيطرية للفراخ: مضادات حيوية ومضاد كوكسيديا ولاسوتا وجمبورو من شركة الزينهم.' },
     loadComponent: () => import('./pages/medicines/medicines').then(m => m.Medicines),
     canActivate: [registrationGuard]
   },
@@ -55,7 +55,7 @@ export const routes: Routes = [
   // FEED ROUTES
   {
     path: 'feed',
-    title: 'أعلاف الدواجن', data: { description: 'شركات الأعلاف المتاحة وأنواعها.' },
+    title: 'أسعار أعلاف الدواجن', data: { description: 'أسعار أعلاف الدواجن اليوم: علف بادي ونامي وناهي من أكبر شركات الأعلاف، وعروض وخصومات من شركة الزينهم.' },
     loadComponent: () => import('./pages/feed/feed').then(m => m.Feed),
     canActivate: [registrationGuard]
   },
@@ -75,7 +75,7 @@ export const routes: Routes = [
   // RAW MATERIALS
   {
     path: 'raw-materials',
-    title: 'خامات الأعلاف', data: { description: 'خامات تصنيع أعلاف الدواجن المتاحة.' },
+    title: 'خامات الأعلاف', data: { description: 'أسعار خامات أعلاف الدواجن بالطن: كسب صويا وذرة وإضافات من شركة الزينهم.' },
     loadComponent: () => import('./pages/raw-materials/raw-materials').then(m => m.RawMaterials),
     canActivate: [registrationGuard]
   },

@@ -30,7 +30,7 @@ export interface DetailRow {
           }
           @if (offer()) {
             <span class="absolute right-4 top-4 rounded-full bg-amber-400 px-4 py-2 text-xs font-black text-amber-950">
-              <i class="fa-solid fa-tag ml-1"></i>عرض خاص
+              <i class="fa-solid ml-1" [class]="kind() === 'feed' ? 'fa-fire' : 'fa-tag'"></i>{{ kind() === 'feed' ? 'HOT خصم حصري' : 'عرض خاص' }}
             </span>
           }
         </div>
@@ -58,6 +58,9 @@ export interface DetailRow {
               <p class="text-xs text-gray-500">{{ priceLabel() }}</p>
               <p class="text-2xl font-black text-[#F20D18]">
                 {{ price() | number: '1.0-2' }} <span class="text-sm font-medium text-gray-600">جنيه</span>
+                @if ((oldPrice() ?? 0) > price()!) {
+                  <del class="mr-2 text-base font-bold text-gray-400"><span class="sr-only">السعر قبل الخصم </span>{{ oldPrice() | number: '1.0-2' }} جنيه</del>
+                }
               </p>
               @if (actualPrice()) {
                 <p class="mt-1 text-sm font-bold text-gray-700">السعر الفعلي: {{ actualPrice() | number: '1.0-2' }} جنيه</p>
@@ -108,6 +111,7 @@ export class ProductDetails {
   readonly description = input<string | null | undefined>('');
   readonly price = input<number | null>(null);
   readonly priceLabel = input('السعر الحالي');
+  readonly oldPrice = input<number | null | undefined>(null);
   readonly actualPrice = input<number | null | undefined>(null);
   readonly rows = input<DetailRow[]>([]);
   readonly closed = output<void>();

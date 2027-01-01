@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { CartItem, addItem, clampQuantity, parseCart } from './cart-math';
+import { environment } from '../../../../environments/environment';
+import { CartItem, clampQuantity, orderMessage, parseCart, putItem, readCustomer } from './cart-math';
 
 const KEY = 'alzainhom_cart';
 
@@ -12,15 +13,18 @@ export class CartService {
   readonly items = this.list.asReadonly();
   readonly count = computed(() => this.list().reduce((total, x) => total + x.quantity, 0));
 
-  // Name and picture of the product just added, for the confirmation toast.
-  readonly justAdded = signal<Omit<CartItem, 'quantity'> | null>(null);
-  private toastTimer?: ReturnType<typeof setTimeout>;
+  // The product whose quantity is being typed (the keypad dialog is open).
+  readonly picking = signal<Omit<CartItem, 'quantity'> | null>(null);
 
-  add(item: Omit<CartItem, 'quantity'>): void {
-    this.save(addItem(this.list(), item));
-    this.justAdded.set(item);
-    clearTimeout(this.toastTimer);
-    this.toastTimer = setTimeout(() => this.justAdded.set(null), 2500);
+  readonly whatsappLink = computed(() => {
+    const items = this.list();
+    // Recomputed on every cart change, and visitors sign in before they can shop.
+    const customer = typeof localStorage === 'undefined' ? null : readCustomer(localStorage.getItem('alzainhom_user'));
+    return `https://wa.me/${environment.whatsapp}?text=${encodeURIComponent(orderMessage(items, customer))}`;
+  });
+
+  put(item: Omit<CartItem, 'quantity'>, quantity: unknown): void {
+    this.save(putItem(this.list(), item, quantity));
   }
 
   setQuantity(key: string, quantity: unknown): void {
