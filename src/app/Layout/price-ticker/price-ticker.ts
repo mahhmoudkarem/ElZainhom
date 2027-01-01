@@ -124,10 +124,6 @@ export class PriceTicker implements OnInit {
 
           catchError((error) => {
 
-            console.error(
-              'CHICKS API ERROR:',
-              error
-            );
 
             return of([]);
 
@@ -146,10 +142,6 @@ export class PriceTicker implements OnInit {
 
           catchError((error) => {
 
-            console.error(
-              'CHICKEN API ERROR:',
-              error
-            );
 
             return of([]);
 
@@ -238,10 +230,6 @@ export class PriceTicker implements OnInit {
 
       error: (error) => {
 
-        console.error(
-          'PRICE TICKER ERROR:',
-          error
-        );
 
 
         this.errorMessage =

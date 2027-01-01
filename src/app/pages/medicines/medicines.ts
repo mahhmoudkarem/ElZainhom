@@ -57,7 +57,6 @@ export class Medicines implements OnInit {
       categories: this.medicineService.getAllCategories(),
       medicines: this.medicineService.getAllMedicines().pipe(
         catchError((error) => {
-          console.error('MEDICINES COUNT ERROR:', error);
           return of(null as IMedicineProduct[] | null);
         })
       )
@@ -89,7 +88,6 @@ export class Medicines implements OnInit {
       },
 
       error: (error) => {
-        console.error('MEDICINE CATEGORIES ERROR:', error);
 
         this.errorMessage = 'حصل خطأ أثناء تحميل أقسام الأدوية.';
         this.isLoading = false;

@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
@@ -62,6 +63,11 @@ export class CycleCalculator implements OnInit, OnDestroy {
     .map(([key, label]): [NumberKey, string] => [key, `${label} (ج.م)`]);
 
   ready = false;
+
+  get forgotLink(): string {
+    const text = `نسيت باسورد حساب الدورة، رقمي: ${this.phone.trim()}`;
+    return `https://wa.me/${environment.whatsapp}?text=${encodeURIComponent(text)}`;
+  }
   signedIn = false;
   phone = '';
   password = '';
@@ -378,7 +384,6 @@ export class CycleCalculator implements OnInit, OnDestroy {
         { name: this.ownerName, phone: this.phone },
       );
     } catch (error) {
-      console.error(error);
       this.error = 'تعذر إنشاء ملف PDF';
     }
     this.exporting = false;

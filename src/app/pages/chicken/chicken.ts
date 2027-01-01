@@ -1,3 +1,4 @@
+import { ProductDetails } from '../../Shared/product-details';
 import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
@@ -22,7 +23,7 @@ import { ChickenService } from '../../Core/Services/Chicken/chicken';
 @Component({
   selector: 'app-chicken',
   standalone: true,
-  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
+  imports: [ProductDetails, AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './chicken.html',
   styleUrl: './chicken.css'
 })
@@ -51,8 +52,6 @@ export class Chicken implements OnInit {
 
     this.chickenService.getAllChickens().subscribe({
       next: (response) => {
-        console.log('API RESPONSE:', response);
-        console.log('IS ARRAY:', Array.isArray(response));
 
         this.chickens = (response ?? []).map((item: any) => ({
           ...item,
@@ -65,9 +64,6 @@ export class Chicken implements OnInit {
         setTimeout(() => this.initializeRevealAnimation());
       },
       error: (error) => {
-        console.error('FULL API ERROR:', error);
-        console.error('STATUS:', error.status);
-        console.error('MESSAGE:', error.message);
 
         this.errorMessage = 'حصل خطأ أثناء تحميل المنتجات';
         this.isLoading = false;

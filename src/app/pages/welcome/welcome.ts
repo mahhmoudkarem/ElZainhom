@@ -142,10 +142,6 @@ export class Welcome implements OnInit {
 
       error: (error) => {
 
-        console.error(
-          'USER LOGIN ERROR:',
-          error
-        );
 
         this.errorMessage =
           error?.error?.message ??

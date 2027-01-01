@@ -1,3 +1,4 @@
+import { ProductDetails } from '../../Shared/product-details';
 import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
@@ -26,7 +27,7 @@ import { MedicineService } from '../../Core/Services/Medicines/medicine-service'
 @Component({
   selector: 'app-medicine-product',
   standalone: true,
-  imports: [AddToCart, CommonModule, RouterModule],
+  imports: [ProductDetails, AddToCart, CommonModule, RouterModule],
   templateUrl: './medicine-product.html',
   styleUrl: './medicine-product.css'
 })
@@ -119,7 +120,6 @@ export class MedicineProduct implements OnInit {
         setTimeout(() => this.initializeRevealAnimation());
       },
       error: error => {
-        console.error('MEDICINE PRODUCTS ERROR:', error);
         this.errorMessage = 'حصل خطأ أثناء تحميل منتجات الأدوية. حاول مرة أخرى.';
         this.isLoading = false;
         this.cdr.detectChanges();

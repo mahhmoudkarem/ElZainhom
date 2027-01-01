@@ -94,8 +94,8 @@ export function pdfBlocks(cycle: Cycle, owner: PdfOwner): string[] {
 
   const header =
     `<div style="display:flex;align-items:center;gap:14px;border-bottom:3px solid ${RED};padding-bottom:10px;margin-bottom:12px">`
-    + '<img src="/images/elzainhom-logo-transparent.png" style="height:70px">'
-    + `<div style="flex:1"><div style="font-size:22px;font-weight:800;color:${RED}">الزينهم للدواجن</div>`
+    + '<img src="/images/elzainhom-logo-transparent.webp" style="height:70px">'
+    + `<div style="flex:1"><div style="font-size:22px;font-weight:800;color:${RED}">شركة الزينهم للتجارة والتوزيع والإنتاج الداجني</div>`
     + `<div style="font-size:14px;color:#4b5563">تقرير دورة تربية الدواجن${estimate ? ' (تقديري)' : ''}</div></div>`
     + `<div style="font-size:11px;color:#6b7280">تاريخ الطباعة: ${new Date().toLocaleDateString('en-GB')}</div></div>`
     + table([
@@ -151,7 +151,7 @@ export async function downloadCyclePdf(cycle: Cycle, owner: PdfOwner): Promise<v
 
   const host = document.createElement('div');
   host.dir = 'rtl';
-  host.style.cssText = 'position:fixed;top:0;left:-10000px;width:760px;background:#ffffff;font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.6';
+  host.style.cssText = 'position:fixed;top:0;left:-10000px;width:760px;background:#ffffff;font-family:"Noto Sans Arabic Variable",Tahoma,Arial,sans-serif;line-height:1.6';
   document.body.appendChild(host);
 
   try {

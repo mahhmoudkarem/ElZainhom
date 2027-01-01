@@ -96,7 +96,7 @@ export class Contact implements AfterViewInit {
   getMessage(): string {
 
     return `
-رسالة جديدة من موقع الزينهم للدواجن
+رسالة جديدة من موقع شركة الزينهم للتجارة والتوزيع والإنتاج الداجني
 
 الاسم:
 ${this.name}

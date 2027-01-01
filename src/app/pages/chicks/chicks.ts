@@ -1,3 +1,4 @@
+import { ProductDetails } from '../../Shared/product-details';
 import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
@@ -28,7 +29,7 @@ import {
 @Component({
   selector: 'app-chicks',
   standalone: true,
-  imports: [AddToCart, 
+  imports: [ProductDetails, AddToCart, 
     CommonModule,
     DecimalPipe,
     RouterModule
@@ -75,8 +76,6 @@ export class Chicks implements OnInit {
 
     this.chicksService.getAllChicks().subscribe({
       next: (response) => {
-        console.log('API RESPONSE:', response);
-        console.log('IS ARRAY:', Array.isArray(response));
 
         this.chicks = response;
         this.isLoading = false;
@@ -88,9 +87,6 @@ export class Chicks implements OnInit {
       },
 
       error: (error) => {
-        console.error('FULL API ERROR:', error);
-        console.error('STATUS:', error.status);
-        console.error('MESSAGE:', error.message);
 
         this.errorMessage = 'حصل خطأ أثناء تحميل المنتجات';
         this.isLoading = false;

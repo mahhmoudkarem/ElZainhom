@@ -1,9 +1,10 @@
+@import "@fontsource-variable/noto-sans-arabic";
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Cairo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Shared form and button styles */

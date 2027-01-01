@@ -1,3 +1,4 @@
+import { ProductDetails } from '../../Shared/product-details';
 import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
@@ -25,7 +26,7 @@ import { FeedService } from '../../Core/Services/Feed/feed-service';
 @Component({
   selector: 'app-feed-products',
   standalone: true,
-  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
+  imports: [ProductDetails, AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './feed-products.html',
   styleUrl: './feed-products.css'
 })
@@ -75,7 +76,6 @@ export class FeedProducts implements OnInit {
         setTimeout(() => this.initializeRevealAnimation());
       },
       error: error => {
-        console.error('FEED PRODUCTS ERROR:', error);
         this.errorMessage = 'حصل خطأ أثناء تحميل منتجات الأعلاف. حاول مرة أخرى.';
         this.isLoading = false;
         this.cdr.detectChanges();

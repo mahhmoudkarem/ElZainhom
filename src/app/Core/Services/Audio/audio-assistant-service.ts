@@ -43,6 +43,7 @@ export class AudioAssistantService implements OnDestroy {
     welcome: 'Welcome%20Page.mp3',
     home: 'Home.mp3',
     about: 'About.mp3',
+    cart: 'Cart.mp3',
     chicken: 'Chicken.mp3',
     chicks: 'Chicks.mp3',
     feed: 'Feed.mp3',
@@ -92,7 +93,6 @@ export class AudioAssistantService implements OnDestroy {
 
       this.document.removeEventListener('click', unlockAudio);
       this.document.removeEventListener('keydown', unlockAudio);
-      this.document.removeEventListener('touchstart', unlockAudio);
 
       if (!this.isMuted && this.currentRoute) {
         this.playForRoute(this.currentRoute);
@@ -101,10 +101,9 @@ export class AudioAssistantService implements OnDestroy {
 
     this.document.addEventListener('click', unlockAudio);
     this.document.addEventListener('keydown', unlockAudio);
-    this.document.addEventListener('touchstart', unlockAudio);
   }
 
-  private getAudioFile(url: string): string | null {
+  private getAudioFile(url: string): string {
     const path = url.split('?')[0].split('#')[0];
 
     if (path === '/' || path === '/welcome') {
@@ -139,6 +138,10 @@ export class AudioAssistantService implements OnDestroy {
       return this.audioFiles['feed'];
     }
 
+    if (path === '/cart') {
+      return this.audioFiles['cart'];
+    }
+
     if (path === '/contact') {
       return this.audioFiles['contact'];
     }
@@ -171,11 +174,6 @@ export class AudioAssistantService implements OnDestroy {
 
     const audioFile = this.getAudioFile(url);
 
-    if (!audioFile) {
-      this.stop();
-      return;
-    }
-
     const audioUrl = this.audioBasePath + audioFile;
 
     // لو نفس الملف شغال بالفعل، لا تعيد تشغيله.
@@ -206,10 +204,6 @@ export class AudioAssistantService implements OnDestroy {
     try {
       await this.audio.play();
     } catch (error) {
-      console.warn(
-        'تعذر تشغيل صوت الصفحة. تحقق من مسار الملف أو سياسة التشغيل التلقائي.',
-        error
-      );
     }
   }
 
@@ -237,7 +231,8 @@ export class AudioAssistantService implements OnDestroy {
   }
 
   toggleMute(): void {
-    this.isMuted ? this.unmute() : this.mute();
+    // Silent (blocked by the browser, or the recording ended): the button plays instead of muting.
+    this.isMuted || this.audio?.paused ? this.unmute() : this.mute();
   }
 
   private readMuted(): boolean {

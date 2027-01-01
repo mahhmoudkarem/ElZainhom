@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
-const SITE = 'الزينهم للدواجن';
+const SITE = 'شركة الزينهم للتجارة والتوزيع والإنتاج الداجني';
 
 // Sets <title> and the description from each route; runs during prerender too.
 @Injectable({ providedIn: 'root' })

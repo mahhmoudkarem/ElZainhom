@@ -1,20 +1,6 @@
+import type { CycleCalculator } from './pages/cycle-calculator/cycle-calculator';
 import { Routes } from '@angular/router';
 
-import { Welcome } from './pages/welcome/welcome';
-import { Home } from './pages/home/home';
-import { Chicken } from './pages/chicken/chicken';
-import { Chicks } from './pages/chicks/chicks';
-import { Feed } from './pages/feed/feed';
-import { FeedType } from './pages/feed-type/feed-type';
-import { FeedProducts } from './pages/feed-products/feed-products';
-import { Medicines } from './pages/medicines/medicines';
-import { MedicineProduct } from './pages/medicine-product/medicine-product';
-import { NotFound } from './pages/not-found/not-found';
-import { About } from './pages/about/about';
-import { Contact } from './pages/contact/contact';
-import { CycleCalculator } from './pages/cycle-calculator/cycle-calculator';
-import { RawMaterials } from './pages/raw-materials/raw-materials';
-import { Cart } from './pages/cart/cart';
 
 import { registrationGuard } from './Core/Guards/registration/registration-guard';
 
@@ -28,27 +14,27 @@ export const routes: Routes = [
   // PUBLIC ROUTE
   {
     path: 'welcome',
-    title: 'أهلًا بك', data: { description: 'سجل بياناتك وتابع أسعار الدواجن والأعلاف والأدوية من الزينهم للدواجن.' },
-    component: Welcome
+    title: 'أهلًا بك', data: { description: 'سجل بياناتك وتابع أسعار الدواجن والأعلاف والأدوية من شركة الزينهم للتجارة والتوزيع والإنتاج الداجني.' },
+    loadComponent: () => import('./pages/welcome/welcome').then(m => m.Welcome)
   },
 
   // PROTECTED ROUTES
   {
     path: 'home',
-    title: 'الرئيسية', data: { description: 'الزينهم للدواجن: أسعار الفراخ والكتاكيت، أعلاف وأدوية وخامات.' },
-    component: Home,
+    title: 'الرئيسية', data: { description: 'شركة الزينهم للتجارة والتوزيع والإنتاج الداجني: أسعار الفراخ والكتاكيت، أعلاف وأدوية وخامات.' },
+    loadComponent: () => import('./pages/home/home').then(m => m.Home),
     canActivate: [registrationGuard]
   },
   {
     path: 'chicks',
-    title: 'أسعار الكتاكيت اليوم', data: { description: 'أنواع الكتاكيت المتاحة وأسعارها اليوم من الزينهم للدواجن.' },
-    component: Chicks,
+    title: 'أسعار الكتاكيت اليوم', data: { description: 'أنواع الكتاكيت المتاحة وأسعارها اليوم من شركة الزينهم للتجارة والتوزيع والإنتاج الداجني.' },
+    loadComponent: () => import('./pages/chicks/chicks').then(m => m.Chicks),
     canActivate: [registrationGuard]
   },
   {
     path: 'chicken',
-    title: 'أسعار الفراخ اليوم', data: { description: 'سعر البيع والسعر الفعلي للفراخ اليوم من الزينهم للدواجن.' },
-    component: Chicken,
+    title: 'أسعار الفراخ اليوم', data: { description: 'سعر البيع والسعر الفعلي للفراخ اليوم من شركة الزينهم للتجارة والتوزيع والإنتاج الداجني.' },
+    loadComponent: () => import('./pages/chicken/chicken').then(m => m.Chicken),
     canActivate: [registrationGuard]
   },
 
@@ -56,13 +42,13 @@ export const routes: Routes = [
   {
     path: 'medicines',
     title: 'أدوية بيطرية للدواجن', data: { description: 'أقسام الأدوية البيطرية واللقاحات للدواجن.' },
-    component: Medicines,
+    loadComponent: () => import('./pages/medicines/medicines').then(m => m.Medicines),
     canActivate: [registrationGuard]
   },
   {
     path: 'medicines/products/:medicineCategoryId',
     title: 'منتجات الأدوية', data: { description: 'أدوية الدواجن مقسمة حسب الاستخدام العلاجي.' },
-    component: MedicineProduct,
+    loadComponent: () => import('./pages/medicine-product/medicine-product').then(m => m.MedicineProduct),
     canActivate: [registrationGuard]
   },
 
@@ -70,19 +56,19 @@ export const routes: Routes = [
   {
     path: 'feed',
     title: 'أعلاف الدواجن', data: { description: 'شركات الأعلاف المتاحة وأنواعها.' },
-    component: Feed,
+    loadComponent: () => import('./pages/feed/feed').then(m => m.Feed),
     canActivate: [registrationGuard]
   },
   {
     path: 'feed/company/:companyId',
     title: 'أقسام الأعلاف', data: { description: 'أقسام أعلاف الشركة: بادي ونامي وناهي.' },
-    component: FeedType,
+    loadComponent: () => import('./pages/feed-type/feed-type').then(m => m.FeedType),
     canActivate: [registrationGuard]
   },
   {
     path: 'feed/products/:feedTypeId',
     title: 'منتجات الأعلاف', data: { description: 'منتجات أعلاف الدواجن المتاحة.' },
-    component: FeedProducts,
+    loadComponent: () => import('./pages/feed-products/feed-products').then(m => m.FeedProducts),
     canActivate: [registrationGuard]
   },
 
@@ -90,17 +76,17 @@ export const routes: Routes = [
   {
     path: 'raw-materials',
     title: 'خامات الأعلاف', data: { description: 'خامات تصنيع أعلاف الدواجن المتاحة.' },
-    component: RawMaterials,
+    loadComponent: () => import('./pages/raw-materials/raw-materials').then(m => m.RawMaterials),
     canActivate: [registrationGuard]
   },
 
-  { path: 'cart', title: 'سلة الطلبات', data: { description: 'راجع منتجاتك وأرسل الطلب على واتساب.' },  component: Cart, canActivate: [registrationGuard] },
+  { path: 'cart', title: 'سلة الطلبات', data: { description: 'راجع منتجاتك وأرسل الطلب على واتساب.' },  loadComponent: () => import('./pages/cart/cart').then(m => m.Cart), canActivate: [registrationGuard] },
 
   // CYCLE CALCULATOR
   {
     path: 'cycle-calculator',
     title: 'حاسبة دورة التسمين', data: { description: 'احسب تكلفة وربح دورة الفراخ لكل عنبر ونزّل تقرير PDF.' },
-    component: CycleCalculator,
+    loadComponent: () => import('./pages/cycle-calculator/cycle-calculator').then(m => m.CycleCalculator),
     canDeactivate: [(page: CycleCalculator) => page.confirmDiscard()],
     canActivate: [registrationGuard]
   },
@@ -108,15 +94,15 @@ export const routes: Routes = [
   // OTHER PAGES
   {
     path: 'about',
-    title: 'من نحن', data: { description: 'تعرف على الزينهم للدواجن.' },
-    component: About,
+    title: 'من نحن', data: { description: 'تعرف على شركة الزينهم للتجارة والتوزيع والإنتاج الداجني.' },
+    loadComponent: () => import('./pages/about/about').then(m => m.About),
     canActivate: [registrationGuard]
   },
   { path: 'compare-prices', redirectTo: 'home' },
   {
     path: 'contact',
-    title: 'تواصل معنا', data: { description: 'أرقام الزينهم للدواجن وقنوات واتساب وتليجرام.' },
-    component: Contact,
+    title: 'تواصل معنا', data: { description: 'أرقام شركة الزينهم للتجارة والتوزيع والإنتاج الداجني وقنوات واتساب وتليجرام.' },
+    loadComponent: () => import('./pages/contact/contact').then(m => m.Contact),
     canActivate: [registrationGuard]
   },
 
@@ -124,7 +110,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'الصفحة غير موجودة',
-    component: NotFound,
+    loadComponent: () => import('./pages/not-found/not-found').then(m => m.NotFound),
     canActivate: [registrationGuard]
   }
 ];

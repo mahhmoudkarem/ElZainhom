@@ -1,3 +1,4 @@
+import { ProductDetails } from '../../Shared/product-details';
 import { AddToCart } from '../../Shared/add-to-cart';
 import {
   ChangeDetectorRef,
@@ -22,7 +23,7 @@ import { RawMaterialsService } from '../../Core/Services/RowMatrials/row-matrial
 @Component({
   selector: 'app-raw-materials',
   standalone: true,
-  imports: [AddToCart, CommonModule, DecimalPipe, RouterModule],
+  imports: [ProductDetails, AddToCart, CommonModule, DecimalPipe, RouterModule],
   templateUrl: './raw-materials.html',
   styleUrl: './raw-materials.css'
 })
@@ -63,9 +64,6 @@ export class RawMaterials implements OnInit {
         setTimeout(() => this.initializeRevealAnimation());
       },
       error: (error) => {
-        console.error('FULL API ERROR:', error);
-        console.error('STATUS:', error.status);
-        console.error('MESSAGE:', error.message);
 
         this.errorMessage = 'حصل خطأ أثناء تحميل الخامات';
         this.isLoading = false;

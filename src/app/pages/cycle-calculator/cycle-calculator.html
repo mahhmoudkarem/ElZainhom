@@ -47,7 +47,8 @@
         <input name="password" type="password" [(ngModel)]="password" autocomplete="current-password" class="field" />
       </label>
       <button type="submit" [disabled]="busy" class="btn-primary w-full">{{ busy ? 'جاري الدخول...' : 'دخول' }}</button>
-      <p class="text-xs text-gray-400">نسيت الباسورد؟ كلم إدارة الزينهم تمسحه، ودوراتك هتفضل محفوظة.</p>
+      <a [href]="forgotLink" target="_blank" rel="noopener" class="block text-center text-sm font-bold text-[#F20D18] hover:underline">نسيت الباسورد؟</a>
+      <p class="text-center text-xs text-gray-400">هيتبعت طلب للإدارة على واتساب، ودوراتك هتفضل محفوظة.</p>
     </form>
   }
 

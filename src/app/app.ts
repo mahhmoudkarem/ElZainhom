@@ -8,6 +8,7 @@ import {
 import {
   NavigationEnd,
   Router,
+  RouterLink,
   RouterOutlet
 } from '@angular/router';
 
@@ -17,6 +18,7 @@ import {
 import { Navbar } from './Layout/navbar/navbar';
 import { Footer } from './Layout/footer/footer';
 import { PriceTicker } from './Layout/price-ticker/price-ticker';
+import { CartService } from './Core/Services/Cart/cart-service';
 import { AudioAssistantService } from './Core/Services/Audio/audio-assistant-service';
 
 
@@ -26,6 +28,7 @@ import { AudioAssistantService } from './Core/Services/Audio/audio-assistant-ser
   selector: 'app-root',
   standalone: true,
   imports: [
+    RouterLink,
     RouterOutlet,
     Navbar,
     Footer,
@@ -35,6 +38,8 @@ import { AudioAssistantService } from './Core/Services/Audio/audio-assistant-ser
 })
 export class App implements OnInit {
   protected readonly audioAssistant = inject(AudioAssistantService);
+
+  protected readonly cart = inject(CartService);
 
   private readonly router = inject(Router);
 

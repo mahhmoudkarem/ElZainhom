@@ -12,8 +12,15 @@ export class CartService {
   readonly items = this.list.asReadonly();
   readonly count = computed(() => this.list().reduce((total, x) => total + x.quantity, 0));
 
+  // Name and picture of the product just added, for the confirmation toast.
+  readonly justAdded = signal<Omit<CartItem, 'quantity'> | null>(null);
+  private toastTimer?: ReturnType<typeof setTimeout>;
+
   add(item: Omit<CartItem, 'quantity'>): void {
     this.save(addItem(this.list(), item));
+    this.justAdded.set(item);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.justAdded.set(null), 2500);
   }
 
   setQuantity(key: string, quantity: unknown): void {

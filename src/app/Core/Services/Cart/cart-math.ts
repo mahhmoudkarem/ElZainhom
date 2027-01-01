@@ -29,6 +29,7 @@ export function parseCart(raw: string | null): CartItem[] {
 }
 
 export function orderMessage(items: CartItem[]): string {
-  const lines = items.map((x, i) => `${i + 1}. ${x.name} — الكمية: ${x.quantity}`);
-  return `مرحبًا، أريد طلب المنتجات التالية:\n\n${lines.join('\n')}`;
+  // U+200F keeps each line right-to-left when a product name starts with a number or Latin letters.
+  const lines = items.map((x, i) => `\u200F*${i + 1}) ${x.name}*\n\u200Fالكمية: ${x.quantity}`);
+  return `\u200Fمرحبًا، أريد طلب المنتجات التالية:\n\n${lines.join('\n\n')}\n\n\u200Fعدد الأصناف: ${items.length}`;
 }

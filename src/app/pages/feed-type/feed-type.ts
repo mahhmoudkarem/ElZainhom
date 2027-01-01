@@ -83,7 +83,6 @@ export class FeedType implements OnInit {
       },
 
       error: (error) => {
-        console.error('FEED TYPES ERROR:', error);
 
         this.errorMessage = 'حصل خطأ أثناء تحميل أقسام الشركة.';
         this.isLoading = false;

@@ -88,7 +88,6 @@ export class Feed implements OnInit, OnDestroy {
 
     this.feedService.getAllFeedCompanies().subscribe({
       next: (response) => {
-        console.log('FEED COMPANIES:', response);
 
         this.companies = response;
         this.isLoading = false;
@@ -98,7 +97,6 @@ export class Feed implements OnInit, OnDestroy {
       },
 
       error: (error) => {
-        console.error('FEED COMPANIES ERROR:', error);
 
         this.errorMessage =
           'حصل خطأ أثناء تحميل شركات الأعلاف. حاول مرة أخرى.';
@@ -134,7 +132,6 @@ export class Feed implements OnInit, OnDestroy {
       },
 
       error: (error) => {
-        console.error('FEED NEWS ERROR:', error);
 
         this.news = [];
         this.isLoadingNews = false;
